@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { Suspense, useCallback, useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { Crosshair, MapPin, MessageCircle, Navigation, Plus, Search } from 'lucide-react';
@@ -76,7 +76,7 @@ function normalizeCategory(value: string | null | undefined) {
   return match ?? toTitleCase(raw);
 }
 
-export default function FindSupportPage() {
+function FindSupportContent() {
   const searchParams = useSearchParams();
   const [search, setSearch] = useState('');
   const [selectedCategory, setSelectedCategory] = useState<string>('all');
@@ -433,5 +433,19 @@ export default function FindSupportPage() {
       <ProviderChat provider={chatProvider} open={chatProvider !== null} onClose={() => setChatProvider(null)} />
       <BottomNav />
     </PhoneShell>
+  );
+}
+
+export default function FindSupportPage() {
+  return (
+    <Suspense
+      fallback={
+        <div className="flex min-h-screen items-center justify-center bg-white text-[12px] font-medium text-ink-400">
+          Loading…
+        </div>
+      }
+    >
+      <FindSupportContent />
+    </Suspense>
   );
 }
