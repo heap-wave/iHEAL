@@ -193,9 +193,9 @@ export default function LoginPage() {
 
           <form onSubmit={onSubmit} className="mt-7 space-y-3.5">
             <div className="relative">
-              <UserRound size={17} className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-[#8b84a3]" />
+              <UserRound size={17} className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-[#8b84a3]" />
               <input
-                className="input h-[48px] pl-10"
+                className="input h-[48px] !pl-11"
                 placeholder="Username or Phone Number"
                 type="text"
                 autoComplete="username"
@@ -210,9 +210,9 @@ export default function LoginPage() {
               />
             </div>
             <div className="relative">
-              <LockKeyhole size={17} className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-[#8b84a3]" />
+              <LockKeyhole size={17} className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-[#8b84a3]" />
               <input
-                className="input h-[48px] px-10"
+                className="input h-[48px] !pl-11 !pr-11"
                 placeholder="Password"
                 type={showPassword ? 'text' : 'password'}
                 autoComplete="current-password"
@@ -380,7 +380,7 @@ export default function LoginPage() {
             </div>
             <div>
               <label className="label text-[10px] text-ink-700">Phone Number</label>
-              <input className="input mt-1" type="tel" aria-label="Phone Number" value={signup.phone} onChange={(e) => updateSignup('phone', e.target.value)} required />
+              <input className="input mt-1" type="tel" inputMode="tel" maxLength={12} aria-label="Phone Number" value={signup.phone} onChange={(e) => updateSignup('phone', e.target.value.replace(/[^\d+\s-]/g, '').slice(0, 12))} required />
             </div>
           </div>
           <div>

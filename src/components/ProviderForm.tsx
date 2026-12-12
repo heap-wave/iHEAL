@@ -83,7 +83,8 @@ export function ProviderForm({ initial, onSaved }: { initial?: ProviderRow; onSa
         </label>
         <label className="block">
           <span className="mb-1.5 block text-[10px] font-semibold text-ink-600">Phone</span>
-          <input className="admin-input h-10" value={phone} onChange={(event) => setPhone(event.target.value)} required />
+          <input className="admin-input h-10" type="tel" inputMode="tel" maxLength={12} value={phone} onChange={(event) => setPhone(event.target.value.replace(/[^\d+\s-]/g, '').slice(0, 12))} required />
+          <p className="mt-1 text-[9px] text-ink-500">Max 12 characters.</p>
         </label>
         <label className="block">
           <span className="mb-1.5 block text-[10px] font-semibold text-ink-600">Email</span>
