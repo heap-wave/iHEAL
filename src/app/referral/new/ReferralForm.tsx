@@ -110,7 +110,8 @@ export default function ReferralForm({ providerId }: { providerId?: number }) {
             </div>
             <div>
               <label className="label text-[10px] text-ink-700">Phone number or contact details</label>
-              <input className="input mt-1 !py-2.5 text-[12px]" aria-label="Phone number or contact details" type="text" value={contactValue} onChange={(event) => setContactValue(event.target.value)} placeholder="+232 76 ..." required />
+              <input className="input mt-1 !py-2.5 text-[12px]" aria-label="Phone number or contact details" type="text" inputMode="tel" maxLength={12} value={contactValue} onChange={(event) => setContactValue(event.target.value.replace(/[^\d+\s-]/g, '').slice(0, 12))} placeholder="+232 76 ..." required />
+              <p className="mt-1 text-[9px] text-ink-500">Maximum 12 digits/characters.</p>
             </div>
             <div>
               <label className="label text-[10px] text-ink-700">Anything you would like the provider to know?</label>

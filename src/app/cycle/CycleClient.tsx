@@ -318,6 +318,78 @@ export function CycleClient({ today }: { today: string }) {
   );
   const irregularCount = sorted.filter((record) => !record.regular).length;
   const periScore = Math.min(100, periSymptomCount * 7 + irregularCount * 12 + (cycleOnTrack ? 0 : 15));
+
+  const [reminders, setReminders] = useState({ period: true, ovulation: true, medication: false, water: false, checkin: true });
+  const [anonymousMode, setAnonymousMode] = useState(false);
+  const [partnerOpen, setPartnerOpen] = useState(false);
+  const [assistantOpen, setAssistantOpen] = useState(false);
+  const [assistantPrompt, setAssistantPrompt] = useState('What should I expect today?');
+  const [reportOpen, setReportOpen] = useState(false);
+
+  useEffect(() => {
+    try {
+      const raw = localStorage.getItem('iheal_cycle_settings');
+      if (raw) {
+        const p = JSON.parse(raw) as { reminders?: typeof reminders; anonymousMode?: boolean };
+        if (p.reminders) setReminders((c) => ({ ...c, ...p.reminders }));
+        if (typeof p.anonymousMode === 'boolean') setAnonymousMode(p.anonymousMode);
+      }
+    } catch {}
+  }, []);
+
+  function saveSettings(nextReminders = reminders, nextAnon = anonymousMode) {
+    setReminders(nextReminders);
+    setAnonymousMode(nextAnon);
+    try { localStorage.setItem('iheal_cycle_settings', JSON.stringify({ reminders: nextReminders, anonymousMode: nextAnon })); } catch {}
+  }
+
+  const cyclePhase = useMemo(() => {
+    if (!last) return 'Log your period to see your phase.';
+    if (dayNumber <= (last.duration || 5)) return 'Period';
+    if (dayNumber <= 13) return 'Follicular';
+    if (dayNumber <= 16) return 'Ovulation window';
+    return 'Luteal';
+  }, [last, dayNumber]);
+
+  const dailyInsight = useMemo(() => {
+    if (!last) return 'Start by logging your last period. iHEAL will estimate your cycle, fertile window, and next period.';
+    if (mode === 'pregnancy') return `Week ${Math.min(pregnancyWeek, 40)}: ${pregnancyUpdate} Track symptoms and bring questions to your next clinic visit.`;
+    if (mode === 'perimenopause') return periScore >= 45 ? 'Your logged symptoms suggest noticeable perimenopause changes. Track hot flashes, sleep, and mood so you can share patterns with a health worker.' : 'Keep logging symptoms and cycle changes. Patterns over time help you understand what feels normal for you.';
+    if (mode === 'fertility') return `Fertile window estimate: ${upcomingCycles[0] ? `${formatDate(upcomingCycles[0].windowStart, { day: 'numeric', month: 'short' })}–${formatDate(upcomingCycles[0].windowEnd, { day: 'numeric', month: 'short' })}` : 'log more cycles'}. Log BBT, cervical mucus, and ovulation tests for better signals.`;
+    const symptomTip = recentSymptomIds.length ? 'You have recent symptoms logged — check patterns below before your next period.' : 'No symptoms logged recently. Logging moods, pain, flow, and discharge improves predictions.';
+    return `You are on day ${Math.min(dayNumber, cycleLength)} (${cyclePhase}). ${daysUntil !== null ? (daysUntil >= 0 ? `Next period in about ${daysUntil} days.` : `Period is ${Math.abs(daysUntil)} days late.`) : ''} ${symptomTip}`;
+  }, [last, mode, pregnancyWeek, pregnancyUpdate, periScore, upcomingCycles, recentSymptomIds.length, dayNumber, cycleLength, cyclePhase, daysUntil]);
+
+  const assistantAnswer = useMemo(() => {
+    const q = assistantPrompt;
+    if (q.includes('pregnan')) return pregnancyDue ? `Based on your last logged period (${formatDate(last!.start)}), estimated due date is ${formatDate(pregnancyDue)} (about week ${Math.min(pregnancyWeek,40)}). This is an estimate; ultrasound dating can be more accurate.` : 'Log your last period date to get a pregnancy estimate.';
+    if (q.includes('fertile') || q.includes('ovulation')) return upcomingCycles[0] ? `Estimated fertile window: ${formatDate(upcomingCycles[0].windowStart, { day: 'numeric', month: 'short' })}–${formatDate(upcomingCycles[0].windowEnd, { day: 'numeric', month: 'short' })}. Ovulation may be around ${formatDate(addDays(upcomingCycles[0].start, -14), { day: 'numeric', month: 'short' })}. This is an estimate, not contraception.` : 'Log at least one period to estimate fertile days.';
+    if (q.includes('late') || q.includes('period')) return nextPeriod ? `Next period is expected around ${formatDate(nextPeriod)} (${periodStatus}). If your period is very late, painful, or unusual, consider a pregnancy test or speaking with a health worker.` : 'No period prediction yet.';
+    if (q.includes('symptom')) return recentSymptomIds.length ? `Recent symptoms logged: ${Array.from(new Set(recentSymptomIds)).slice(0,6).map((id)=>SYMPTOM_LABELS[id]||id).join(', ')}. Track patterns across cycles and seek care for severe pain, very heavy bleeding, or fever.` : 'No recent symptoms logged. Use “Log symptoms” to track moods, pain, flow, discharge, sleep, and more.';
+    return dailyInsight;
+  }, [assistantPrompt, pregnancyDue, last, pregnancyWeek, upcomingCycles, nextPeriod, periodStatus, recentSymptomIds, dailyInsight]);
+
+  const doctorReport = useMemo(() => {
+    const name = anonymousMode ? 'Anonymous iHEAL user' : (typeof window !== 'undefined' ? (localStorage.getItem('iheal_name') || 'iHEAL user') : 'iHEAL user');
+    const lines = [
+      `iHEAL Cycle Report (${name})`,
+      `Generated: ${formatDate(today)}`,
+      `Mode: ${mode}`,
+      `Average cycle: ${cycleLength} days`,
+      `Last period: ${last ? formatDate(last.start) : 'Not logged'}`,
+      `Next predicted period: ${nextPeriod ? formatDate(nextPeriod) : 'Not available'}`,
+      `Cycle regularity: ${cycleOnTrack ? 'Mostly regular' : 'Irregular/needs more data'}`,
+      `Recent symptoms: ${Array.from(new Set(recentSymptomIds)).slice(0,10).map((id)=>SYMPTOM_LABELS[id]||id).join(', ') || 'None logged'}`,
+      `BBT entries (90 days): ${bbtReadings.length}`,
+      `Logs: ${logs.length} day logs, ${records.length} period records`,
+      `Note: Estimates only. Not a diagnosis or contraception.`,
+    ];
+    return lines.join('\n');
+  }, [anonymousMode, today, mode, cycleLength, last, nextPeriod, cycleOnTrack, recentSymptomIds, bbtReadings.length, logs.length, records.length]);
+
+  async function copyText(value: string, msg: string) {
+    try { await navigator.clipboard.writeText(value); setToast(msg); } catch { setToast('Could not copy on this device.'); }
+  }
   const periStageIndex = periScore >= 75 ? 3 : periScore >= 45 ? 2 : periScore >= 20 ? 1 : 0;
 
   const cells = monthMatrix(cursor.year, cursor.month);
@@ -442,6 +514,24 @@ export function CycleClient({ today }: { today: string }) {
                   <button type="button" className="btn btn-soft h-[42px] text-[10.5px]" onClick={() => setHistoryOpen(true)}>
                     <Search size={14} /> History ({records.length})
                   </button>
+                </div>
+
+                <div className="mt-3 grid grid-cols-2 gap-2">
+                  <button type="button" className="btn btn-soft h-[40px] text-[10px]" onClick={() => setAssistantOpen(true)}>Health Assistant</button>
+                  <button type="button" className="btn btn-soft h-[40px] text-[10px]" onClick={() => setReportOpen(true)}>Doctor report</button>
+                  <button type="button" className="btn btn-soft h-[40px] text-[10px]" onClick={() => setPartnerOpen(true)}>Partner summary</button>
+                  <button type="button" className="btn btn-soft h-[40px] text-[10px]" onClick={() => saveSettings(reminders, !anonymousMode)}>{anonymousMode ? 'Anonymous: On' : 'Anonymous: Off'}</button>
+                </div>
+
+                <div className="mt-4 rounded-2xl border border-[#ece9f7] bg-[#faf8ff] p-4">
+                  <div className="flex items-start justify-between gap-3">
+                    <div>
+                      <p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-brand-700">Daily insight</p>
+                      <p className="mt-1 text-[12px] font-semibold text-ink-900">{cyclePhase}{last ? ` · Day ${Math.min(dayNumber, cycleLength)}` : ''}</p>
+                    </div>
+                    <span className="rounded-full bg-white px-2.5 py-1 text-[9px] font-semibold text-ink-600 ring-1 ring-[#ece7f7]">{mode}</span>
+                  </div>
+                  <p className="mt-2 text-[10.5px] leading-relaxed text-ink-600">{dailyInsight}</p>
                 </div>
 
                 {mode === 'cycle' && (
@@ -604,6 +694,19 @@ export function CycleClient({ today }: { today: string }) {
                     </div>
                   </>
                 )}
+
+                <div className="mt-4 rounded-2xl border border-[#f0edf8] p-4">
+                  <p className="text-[10.5px] font-semibold text-ink-700">Reminders & privacy</p>
+                  <div className="mt-3 space-y-2">
+                    {[['period','Period reminder'],['ovulation','Ovulation/fertile reminder'],['medication','Medication reminder'],['water','Water/habit reminder'],['checkin','Daily check-in']].map(([key,label]) => (
+                      <label key={key} className="flex items-center justify-between rounded-xl bg-[#faf9fd] px-3 py-2 text-[10px] text-ink-700">
+                        <span>{label}</span>
+                        <input type="checkbox" checked={(reminders as any)[key]} onChange={(e)=>{ const next={...reminders,[key]:e.target.checked}; saveSettings(next, anonymousMode); setToast('Reminder preference saved on this device.'); }} />
+                      </label>
+                    ))}
+                  </div>
+                  <p className="mt-3 text-[9px] leading-relaxed text-ink-500">Reminders are saved as preferences on this device in this web version. Anonymous mode hides your name in copied reports/summaries.</p>
+                </div>
 
                 <div className="mt-4 rounded-2xl border border-[#f0edf8] p-4">
                   <div className="flex items-center justify-between">
@@ -869,6 +972,39 @@ export function CycleClient({ today }: { today: string }) {
           <button type="button" className="btn btn-ghost flex-1 text-[12px]" onClick={() => setDeleteOpen(false)}>Keep my data</button>
           <button type="button" className="btn btn-danger flex-1 text-[12px]" onClick={clearAll}>Delete everything</button>
         </div>
+      </Sheet>
+
+      <Sheet open={assistantOpen} onClose={() => setAssistantOpen(false)} title="Health Assistant" eyebrow="Private guidance on this device">
+        <p className="text-[10.5px] leading-relaxed text-ink-500">Ask common cycle questions. Answers are based on what you logged and are for information only.</p>
+        <div className="mt-3 flex flex-wrap gap-1.5">
+          {['What should I expect today?','When is my fertile window?','Why might my period be late?','What symptoms have I logged?','Pregnancy estimate'].map((q) => (
+            <button key={q} type="button" className="rounded-full border border-[#ece9f4] px-2.5 py-1.5 text-[9px] text-ink-700" onClick={() => setAssistantPrompt(q)}>{q}</button>
+          ))}
+        </div>
+        <div className="mt-4 rounded-2xl bg-[#f8f6fd] p-4">
+          <p className="text-[10px] font-semibold text-ink-900">Answer</p>
+          <p className="mt-1.5 text-[10.5px] leading-relaxed text-ink-600">{assistantAnswer}</p>
+        </div>
+        <p className="mt-3 text-[9px] leading-relaxed text-ink-500">Not medical advice, diagnosis, contraception, or emergency care. For severe pain, heavy bleeding, fever, or urgent concerns, contact a health worker.</p>
+      </Sheet>
+
+      <Sheet open={reportOpen} onClose={() => setReportOpen(false)} title="Doctor report" eyebrow="Summary you can share">
+        <p className="text-[10.5px] leading-relaxed text-ink-500">Copy this summary to share with a health worker. {anonymousMode ? 'Anonymous mode is on.' : 'Your local profile name may be included.'}</p>
+        <textarea className="input mt-3 !h-[220px] !py-3 text-[10px] leading-relaxed" readOnly value={doctorReport} aria-label="Doctor report" />
+        <div className="mt-3 flex gap-2">
+          <button type="button" className="btn btn-primary flex-1 text-[10px]" onClick={() => copyText(doctorReport, 'Report copied.')}>Copy report</button>
+          <button type="button" className="btn btn-soft flex-1 text-[10px]" onClick={() => { saveSettings(reminders, !anonymousMode); }}>Toggle anonymous</button>
+        </div>
+      </Sheet>
+
+      <Sheet open={partnerOpen} onClose={() => setPartnerOpen(false)} title="Partner summary" eyebrow="Share only what you choose">
+        <p className="text-[10.5px] leading-relaxed text-ink-500">This creates a simple summary you can copy/send. iHEAL does not automatically share your cycle data.</p>
+        <div className="mt-3 rounded-2xl bg-[#fff7fb] p-4 text-[10.5px] leading-relaxed text-ink-700">
+          <p><strong>Cycle update:</strong> {cyclePhase}{last ? ` (day ${Math.min(dayNumber, cycleLength)})` : ''}.</p>
+          <p className="mt-1"><strong>Next period:</strong> {nextPeriod ? formatDate(nextPeriod) : 'Not available'}.</p>
+          <p className="mt-1"><strong>How to support:</strong> {mode==='pregnancy' ? 'Help with rest, appointments, and symptom comfort.' : mode==='perimenopause' ? 'Be patient with symptom changes and support rest/cooling/clinic visits.' : 'Check in kindly, offer comfort, and avoid assumptions.'}</p>
+        </div>
+        <button type="button" className="btn btn-primary mt-4 w-full text-[10px]" onClick={() => copyText(`iHEAL cycle update: ${cyclePhase}. Next period: ${nextPeriod ? formatDate(nextPeriod) : 'Not available'}. Support: please check in kindly and offer comfort.`, 'Partner summary copied.')}>Copy partner summary</button>
       </Sheet>
 
       <Toast message={toast} onDone={() => setToast(null)} />
