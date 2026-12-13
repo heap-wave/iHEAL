@@ -89,3 +89,64 @@ export function slugify(value: string): string {
 export function nowIso(): string {
   return new Date().toISOString();
 }
+
+export type PersistResult<T> = {
+  ok: boolean;
+  shared: boolean;
+  message?: string;
+  row?: T;
+};
+
+async function persistRow<T>(url: string, payload: unknown): Promise<PersistResult<T>> {
+  try {
+    const response = await fetch(url, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      credentials: 'same-origin',
+      body: JSON.stringify(payload),
+    });
+    let body: { success?: boolean; message?: string; data?: { row?: T } } | null = null;
+    try {
+      body = await response.json();
+    } catch {
+      body = null;
+    }
+    if (response.ok && body?.success) {
+      return { ok: true, shared: true, row: body.data?.row };
+    }
+    if (response.status === 400) {
+      return { ok: false, shared: false, message: body?.message ?? 'The shared store rejected this record.' };
+    }
+    return {
+      ok: true,
+      shared: false,
+      message: body?.message ?? 'Saved on this device. Shared publishing is unavailable right now.',
+    };
+  } catch {
+    return {
+      ok: true,
+      shared: false,
+      message: 'Saved on this device. Could not reach the shared store.',
+    };
+  }
+}
+
+export function persistContent(row: ContentRow): Promise<PersistResult<ContentRow>> {
+  return persistRow<ContentRow>('/api/admin/content', row);
+}
+
+export function persistProvider(row: ProviderRow): Promise<PersistResult<ProviderRow>> {
+  return persistRow<ProviderRow>('/api/admin/providers', row);
+}
+
+export function replaceContentRow(oldId: number, row: ContentRow) {
+  const custom = getCustomContent().filter((item) => item.id !== oldId && item.id !== row.id && item.slug !== row.slug);
+  custom.push(row);
+  writeStore(CONTENT_KEY, custom);
+}
+
+export function replaceProviderRow(oldId: number, row: ProviderRow) {
+  const custom = getCustomProviders().filter((item) => item.id !== oldId && item.id !== row.id);
+  custom.push(row);
+  writeStore(PROVIDER_KEY, custom);
+}

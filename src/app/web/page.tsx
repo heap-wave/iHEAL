@@ -1,14 +1,16 @@
 import Link from 'next/link';
-import { ArrowRight, Calendar, Heart, MapPin, Scale, Shield, Smile } from 'lucide-react';
+import { ArrowRight, Calendar, Dna, Heart, MapPin, Scale, Shield, Smile } from 'lucide-react';
 import { Logo } from '@/components/Brand';
 import { WebProviderDirectory } from '@/components/WebProviderDirectory';
-import { getProviders } from '@/lib/data';
+import { getProvidersMerged } from '@/lib/server-data';
 import { MODULES } from '@/lib/types';
+
+export const dynamic = 'force-dynamic';
 
 const MODULE_ICONS = [Heart, Shield, Calendar, Smile, Scale, MapPin];
 
 export default function WebHomePage() {
-  const providers = getProviders();
+  const providers = getProvidersMerged();
 
   return (
     <div className="min-h-screen bg-[#f7f6fd] text-ink-900">
@@ -20,6 +22,7 @@ export default function WebHomePage() {
             <a href="#modules" className="hover:text-brand-700">Modules</a>
             <a href="#services" className="hover:text-brand-700">Find Support</a>
             <Link href="/care/uterine-health" className="hover:text-brand-700">Uterine Health</Link>
+            <Link href="/care/sickle-cell" className="hover:text-brand-700">Sickle Cell</Link>
           </nav>
           <div className="ml-auto flex items-center gap-2">
             <Link href="/home" className="hidden rounded-full border border-[#e6e2f1] px-4 py-2 text-[11px] font-semibold text-ink-700 hover:bg-[#faf8ff] sm:inline-flex">Mobile app</Link>
@@ -99,6 +102,34 @@ export default function WebHomePage() {
             <div className="grid grid-cols-1 gap-3 min-[360px]:grid-cols-3">
               {['Common conditions', 'When to get checked', 'Supporting health'].map((item) => (
                 <div key={item} className="rounded-2xl bg-[#faf7ff] p-3 text-[11px] font-semibold text-[#5426a4] sm:p-4 sm:text-[12px]">{item}</div>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        <section className="mx-auto max-w-[1440px] px-4 pb-14 sm:px-6">
+          <div className="grid gap-6 rounded-3xl bg-white p-5 shadow-sm sm:p-8 lg:grid-cols-2">
+            <div>
+              <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-[#c62857]">Care & Wellness</p>
+              <h2 className="mt-2 flex items-center gap-2 text-2xl font-bold">
+                <Dna size={22} className="text-[#c62857]" /> Sickle cell, supported every day
+              </h2>
+              <p className="mt-3 text-[13px] leading-relaxed text-ink-500">
+                Understand sickle cell disease, recognise a pain crisis, protect children and families, and find support — with a private
+                tracker for pain days, hydration and triggers.
+              </p>
+              <div className="mt-5 flex flex-wrap items-center gap-3">
+                <Link href="/care/sickle-cell" className="inline-flex items-center gap-2 rounded-full bg-[#c62857] px-5 py-2.5 text-[12px] font-semibold text-white">
+                  Explore the guide <ArrowRight size={14} />
+                </Link>
+                <Link href="/care/sickle-cell/tracker" className="inline-flex items-center gap-2 rounded-full border border-[#f0c9d4] px-5 py-2.5 text-[12px] font-semibold text-[#c62857] hover:bg-[#fdecef]">
+                  Pain & crisis tracker
+                </Link>
+              </div>
+            </div>
+            <div className="grid grid-cols-1 gap-3 min-[360px]:grid-cols-3">
+              {['Know the condition', 'Manage a crisis', 'Pregnancy & family'].map((item) => (
+                <div key={item} className="rounded-2xl bg-[#fdf0f3] p-3 text-[11px] font-semibold text-[#a02048] sm:p-4 sm:text-[12px]">{item}</div>
               ))}
             </div>
           </div>

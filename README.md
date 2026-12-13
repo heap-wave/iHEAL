@@ -92,10 +92,18 @@ The public and admin portals both require a security answer at every login. Acco
 ## Data and privacy notes
 
 - Articles, providers and referrals are seeded from `src/lib/data.ts` so the app runs without external services.
-- Accounts, messages, referrals and admin-created content/providers are stored in browser `localStorage`.
+- On a Node host, content and providers also persist to a local SQLite database at `data/iheal.db` (override with `IHEAL_DB_PATH`). The schema and seed rows are created automatically on the first server request.
+- Admin saves write to browser `localStorage` and POST to `/api/admin/content` or `/api/admin/providers`. Shared writes require the admin session cookie set by `/api/auth/login`.
+- Public server pages read merged SQLite/sample data through `src/lib/server-data.ts`, so published edits reach `/care`, `/article/[slug]`, `/web` and `/find-support`.
 - Sensitive cycle, symptom and temperature data is stored only on the device that entered it and is not sent to administrators.
-- Admin-created content and providers are available in the admin preview/directory on the same browser.
+- When SQLite is unavailable (for example on Cloudflare Workers), public pages fall back to seeded samples and admin save endpoints return `503`; the admin UI keeps the change on that device and shows a local-only notice.
 - Authentication in this build is a local demo implementation, not a production identity provider.
+
+## Local SQLite persistence
+
+- Delete `data/iheal.db` to force a clean reseed. The seed marker is stored in `settings.sample_seed_version`; without it, the first run replaces the `content` and `providers` tables with the sample rows.
+- `src/lib/db.ts` loads `node:sqlite` dynamically through `process.getBuiltinModule`, so the Cloudflare bundle stays buildable. It uses WAL mode and a 5s busy timeout.
+- Do not import `src/lib/db.ts` or `src/lib/server-data.ts` from client components. Client code reads `src/lib/data.ts` samples and browser storage only.
 
 ## Security setup
 
@@ -104,7 +112,7 @@ The public and admin portals both require a security answer at every login. Acco
 - Supabase Storage is disabled in `supabase/config.toml`. Disable it in the hosted project too, and do not create public buckets. Static assets under `public/` are read-only and are not user uploads.
 - `.env`, `.env.*`, `.dev.vars` and `.dev.vars.*` are ignored. Copy `.env.example` or `.dev.vars.example` locally and never commit real keys.
 - Admin routes are not linked from the public app, are excluded from search indexing, and require the admin role at `/admin/login`.
-- The current UI still uses browser storage; the Supabase policy layer is ready for the backend migration.
+- The current UI uses browser storage plus the local SQLite bridge; the Supabase policy layer is ready for a future hosted backend migration.
 
 ## Admin content and providers
 
@@ -113,7 +121,7 @@ Administrators can add, view and edit content and providers from the admin porta
 - Content: `/admin/content`, `/admin/content/new`, `/admin/content/view?id=...`, `/admin/content/edit?id=...`
 - Providers: `/admin/providers`, `/admin/providers/new`, `/admin/providers/view?id=...`, `/admin/providers/edit?id=...`
 
-These screens persist changes in browser storage and are designed for the seeded/demo backend.
+These screens persist changes in browser storage and dual-write to the shared SQLite store when it is available. Sickle Cell articles and provider listings include clinical-review fields; pending items remain visibly marked until a named reviewer and review date are recorded.
 
 ## Verification
 

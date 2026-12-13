@@ -11,6 +11,7 @@ const WELLNESS_MODULES = [
   { key: 'Reproductive Health', slug: 'reproductive-health', title: 'Reproductive Health: Know Your Options' },
   { key: 'Family Planning', slug: 'family-planning', title: 'Family Planning Guide' },
   { key: 'Maternal Health', slug: 'maternal-health', title: 'Maternal Health: Healthy Mothers, Healthy Babies' },
+  { key: 'Sickle Cell', slug: 'sickle-cell', title: 'Sickle Cell: Living Well and Managing Crises' },
 ];
 
 export function LearnSearchPanel({

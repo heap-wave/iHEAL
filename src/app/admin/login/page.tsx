@@ -49,6 +49,11 @@ export default function AdminLoginPage() {
         setError('That security answer is not correct. This check is required at every admin login.');
         return;
       }
+      await fetch('/api/auth/login', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ identifier, password, securityAnswer: answer, portal: 'admin' }),
+      }).catch(() => null);
       localStorage.setItem('iheal_name', challenge.fullName);
       localStorage.setItem('iheal_role', 'admin');
       localStorage.setItem('iheal_account_id', challenge.id);

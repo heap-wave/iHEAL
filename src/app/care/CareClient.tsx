@@ -7,6 +7,7 @@ import {
   Baby,
   CalendarHeart,
   ChevronRight,
+  Dna,
   Droplet,
   HeartPulse,
   Search,
@@ -63,6 +64,15 @@ const TOPICS = [
     icon: Baby,
     tone: '#7b4bc9',
     bg: '#eee7fb',
+  },
+  {
+    title: 'Sickle Cell',
+    subtitle: 'Living well with sickle cell',
+    category: 'Sickle Cell',
+    href: '/care/sickle-cell',
+    icon: Dna,
+    tone: '#c62857',
+    bg: '#fdecef',
   },
 ];
 
@@ -201,7 +211,7 @@ export function CareClient({ articles }: { articles: ContentRow[] }) {
                           <span className="mt-0.5 block text-[10.5px] leading-snug text-ink-500">{topic.subtitle}</span>
                           {count > 0 && (
                             <span className="mt-1 block text-[9px] font-medium text-brand-600">
-                              {count} reviewed article{count === 1 ? '' : 's'}
+                              {count} article{count === 1 ? '' : 's'}
                             </span>
                           )}
                         </span>

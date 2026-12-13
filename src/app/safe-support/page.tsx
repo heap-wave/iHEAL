@@ -7,7 +7,7 @@ import { PhoneShell } from '@/components/PhoneShell';
 import { ScreenHeader } from '@/components/ScreenHeader';
 import { BottomNav } from '@/components/BottomNav';
 import { Accordion } from '@/components/ui';
-import { getDb } from '@/lib/db';
+import { getReferrals } from '@/lib/data';
 import { formatDate } from '@/lib/utils';
 
 const SAFE_SUPPORT_FAQS = [
@@ -44,17 +44,15 @@ export default function SafeSupportPage() {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    const db = getDb();
-    const rawReferrals = db.prepare('SELECT * FROM referrals ORDER BY date DESC').all() || [];
-    const referrals = rawReferrals.map((r: any) => ({
-      id: Number(r.id),
-      reference: String(r.reference || ''),
-      user_name: String(r.user_name || ''),
-      service: String(r.service || ''),
-      status: String(r.status || ''),
-      date: r.date ? formatDate(r.date) : '',
-    }));
-    setReferrals(referrals);
+    setReferrals(
+      getReferrals().map((row) => ({
+        reference: row.reference,
+        user_name: row.user_name,
+        service: row.service,
+        status: row.status,
+        date: row.date ? formatDate(row.date) : '',
+      })),
+    );
     setLoading(false);
   }, []);
 

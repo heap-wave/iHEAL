@@ -1,11 +1,13 @@
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { Activity, ArrowRight, Baby, CalendarHeart, ChevronRight, Clock3, Droplet, HeartPulse, ShieldCheck } from 'lucide-react';
+import { Activity, AlertTriangle, ArrowRight, Baby, CalendarHeart, ChevronRight, ClipboardList, Clock3, Dna, Droplet, HeartPulse, ShieldCheck } from 'lucide-react';
 import { PhoneShell } from '@/components/PhoneShell';
 import { ScreenHeader } from '@/components/ScreenHeader';
 import { BottomNav } from '@/components/BottomNav';
-import { getContent } from '@/lib/data';
+import { getContentMerged } from '@/lib/server-data';
 import { formatDate } from '@/lib/utils';
+
+export const dynamic = 'force-dynamic';
 
 const TOPICS: Record<
   string,
@@ -51,6 +53,14 @@ const TOPICS: Record<
     bg: '#eee7fb',
     fg: '#7b4bc9',
   },
+  'sickle-cell': {
+    title: 'Sickle Cell',
+    category: 'Sickle Cell',
+    blurb: 'Understand sickle cell disease, manage pain crises and live well — for you and your family.',
+    icon: Dna,
+    bg: '#fdecef',
+    fg: '#c62857',
+  },
 };
 
 const UTERINE_SECTIONS = [
@@ -85,11 +95,52 @@ const UTERINE_SECTIONS = [
   },
 ];
 
+const SICKLE_SECTIONS = [
+  {
+    title: 'What sickle cell means',
+    items: [
+      { label: 'An inherited blood condition', text: 'Sickle cell disease affects haemoglobin, the part of red blood cells that carries oxygen. Sickled cells can block small blood vessels and cause pain, anaemia and other problems.' },
+      { label: 'Not contagious', text: 'You cannot catch sickle cell from someone else. It is passed through genes from both parents.' },
+      { label: 'Trait and disease are different', text: 'A person with sickle cell trait (AS) usually has no symptoms but can pass the gene on. A person with disease (SS) has two sickle genes and usually needs regular care.' },
+      { label: 'Care makes a difference', text: 'Regular check-ups, early treatment of infection and pain, safe hydration and support help many people with sickle cell live full lives.' },
+    ],
+  },
+  {
+    title: 'Get urgent help now if someone has',
+    items: [
+      { label: 'Fever of 38°C or higher', text: 'Especially a child. Fever can be a sign of serious infection and needs care straight away.' },
+      { label: 'Severe pain not relieved', text: 'Sudden, severe pain in the bones, chest, back, belly, arms or legs that usual medicine does not control.' },
+      { label: 'Breathing or chest problems', text: 'Difficulty breathing, chest pain or a new cough can be signs of acute chest syndrome.' },
+      { label: 'Stroke or seizure signs', text: 'Sudden weakness, numbness, confusion, slurred speech, loss of vision or a seizure.' },
+      { label: 'Sudden paleness or fainting', text: 'Extreme tiredness, a swollen hard belly, or fainting may mean a dangerous drop in blood count.' },
+      { label: 'Priapism', text: 'An erection lasting more than 4 hours is a medical emergency.' },
+    ],
+  },
+  {
+    title: 'Everyday care',
+    items: [
+      { label: 'Stay hydrated', text: 'Drink water throughout the day, especially in hot weather and during exercise.' },
+      { label: 'Prevent infections', text: 'Keep vaccinations up to date, treat fevers early, take preventive medicines when prescribed and sleep under a treated net to prevent malaria.' },
+      { label: 'Keep check-ups', text: 'See a health worker regularly, even when you feel well. Ask about medicines such as hydroxyurea and whether they are right for you.' },
+      { label: 'Plan for crises', text: 'Ask your health worker to write a pain plan, including which medicines to use and where to go for urgent care.' },
+    ],
+  },
+  {
+    title: 'Family, pregnancy and children',
+    items: [
+      { label: 'Testing', text: 'A simple blood test can show whether someone has sickle cell trait or disease. Ask a health worker where testing is available.' },
+      { label: 'Pregnancy', text: 'Pregnancy with sickle cell needs planning and regular antenatal care. Talk to a health worker before pregnancy where possible.' },
+      { label: 'Children', text: 'Early testing and simple care — including penicillin for young children when prescribed — protects against serious infections.' },
+      { label: 'Support', text: 'Peer support and counselling help people and families cope with pain, stigma and worry.' },
+    ],
+  },
+];
+
 export default async function TopicPage({ params }: { params: Promise<{ topic: string }> }) {
   const { topic } = await params;
   const meta = TOPICS[topic];
   if (!meta) notFound();
-  const articles = getContent({ module: 'CARE_WELLNESS', status: 'published', category: meta.category });
+  const articles = getContentMerged({ module: 'CARE_WELLNESS', status: 'published', category: meta.category });
   const Icon = meta.icon;
 
   return (
@@ -124,7 +175,54 @@ export default async function TopicPage({ params }: { params: Promise<{ topic: s
             </div>
           )}
 
-          <h2 className="mb-2.5 mt-5 text-[14px] font-bold text-ink-900">Reviewed articles</h2>
+          {topic === 'sickle-cell' && (
+            <div className="mt-5 space-y-3">
+              <Link
+                href="/care/sickle-cell/tracker"
+                className="flex items-center gap-3 rounded-[16px] bg-brand-900 px-4 py-4 text-white"
+              >
+                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-white/15">
+                  <ClipboardList size={19} />
+                </span>
+                <span className="min-w-0 flex-1">
+                  <span className="block text-[12px] font-semibold">Pain & crisis tracker</span>
+                  <span className="mt-0.5 block text-[9.5px] text-white/70">Record pain days privately on this device.</span>
+                </span>
+                <ArrowRight size={17} />
+              </Link>
+
+              <div className="rounded-[16px] border border-[#f6dada] bg-[#fdf1f1] p-4">
+                <div className="flex items-center gap-2 text-[#b3261e]">
+                  <AlertTriangle size={16} />
+                  <h2 className="text-[12.5px] font-bold">Emergency signs</h2>
+                </div>
+                <p className="mt-1.5 text-[10.5px] leading-relaxed text-[#7a3a35]">
+                  Fever of 38°C or higher, severe pain that will not settle, trouble breathing, stroke signs, a swollen hard belly or
+                  sudden paleness need urgent care. Go to the nearest health facility or call 999 or 112. Do not wait.
+                </p>
+              </div>
+
+              {SICKLE_SECTIONS.map((section) => (
+                <section key={section.title} className="card p-4">
+                  <h2 className="text-[13px] font-bold text-ink-900">{section.title}</h2>
+                  <div className="mt-3 space-y-3">
+                    {section.items.map((item) => (
+                      <div key={item.label} className="flex gap-2.5">
+                        <span className="mt-[5px] h-1.5 w-1.5 shrink-0 rounded-full bg-[#c62857]" />
+                        <p className="text-[10.5px] leading-relaxed text-ink-500">
+                          <span className="font-semibold text-ink-900">{item.label}:</span> {item.text}
+                        </p>
+                      </div>
+                    ))}
+                  </div>
+                </section>
+              ))}
+            </div>
+          )}
+
+          <h2 className="mb-2.5 mt-5 text-[14px] font-bold text-ink-900">
+            {topic === 'sickle-cell' ? 'Sickle cell articles' : 'Reviewed articles'}
+          </h2>
           <div className="space-y-2.5">
             {articles.map((article) => (
               <Link key={article.id} href={`/article/${article.slug}`} className="card card-press block p-4">
@@ -135,7 +233,10 @@ export default async function TopicPage({ params }: { params: Promise<{ topic: s
                 <p className="mt-1 text-[10.5px] leading-relaxed text-ink-500">{article.excerpt}</p>
                 <div className="mt-2.5 flex items-center gap-3 text-[9px] text-ink-500">
                   <span className="inline-flex items-center gap-1"><Clock3 size={11} /> {article.read_minutes} min read</span>
-                  <span className="inline-flex items-center gap-1"><ShieldCheck size={11} className="text-[#2fa36b]" /> Reviewed {article.review_date ? formatDate(article.review_date, { month: 'short', year: 'numeric' }) : ''}</span>
+                  <span className="inline-flex items-center gap-1">
+                    <ShieldCheck size={11} className={article.review_date ? 'text-[#2fa36b]' : 'text-[#c99b45]'} />
+                    {article.review_date ? `Reviewed ${formatDate(article.review_date, { month: 'short', year: 'numeric' })}` : 'Pending clinical review'}
+                  </span>
                 </div>
               </Link>
             ))}
@@ -144,10 +245,17 @@ export default async function TopicPage({ params }: { params: Promise<{ topic: s
             )}
           </div>
 
-          <Link href="/find-support?category=Healthcare" className="mt-4 flex items-center justify-between rounded-[16px] bg-brand-900 px-4 py-4 text-white">
+          <Link
+            href={topic === 'sickle-cell' ? '/find-support?category=Sickle Cell' : '/find-support?category=Healthcare'}
+            className="mt-4 flex items-center justify-between rounded-[16px] bg-brand-900 px-4 py-4 text-white"
+          >
             <span>
-              <span className="block text-[12px] font-semibold">Speak to a health worker</span>
-              <span className="mt-0.5 block text-[9.5px] text-white/70">Find verified healthcare support services near you.</span>
+              <span className="block text-[12px] font-semibold">{topic === 'sickle-cell' ? 'Find sickle cell support' : 'Speak to a health worker'}</span>
+              <span className="mt-0.5 block text-[9.5px] text-white/70">
+                {topic === 'sickle-cell'
+                  ? 'Support groups, clinics and referral services near you.'
+                  : 'Find verified healthcare support services near you.'}
+              </span>
             </span>
             <ArrowRight size={17} />
           </Link>

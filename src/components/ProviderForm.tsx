@@ -6,7 +6,9 @@ import { DISTRICTS } from '@/lib/accounts';
 import { PROVIDER_CATEGORIES } from '@/lib/types';
 import type { ProviderRow } from '@/lib/types';
 
-export function ProviderForm({ initial, onSaved }: { initial?: ProviderRow; onSaved: (row: ProviderRow) => void }) {
+export function ProviderForm({ initial, onSaved }: { initial?: ProviderRow; onSaved: (row: ProviderRow) => void | Promise<void> }) {
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState('');
   const [name, setName] = useState(initial?.name ?? '');
   const [category, setCategory] = useState(initial?.category ?? PROVIDER_CATEGORIES[0]);
   const [district, setDistrict] = useState(initial?.district ?? DISTRICTS[0]);
@@ -23,10 +25,13 @@ export function ProviderForm({ initial, onSaved }: { initial?: ProviderRow; onSa
   const [verificationStatus, setVerificationStatus] = useState(initial?.verification_status ?? 'verified');
   const [isOnline, setIsOnline] = useState(initial?.is_online === 1);
 
-  function onSubmit(event: FormEvent) {
+  async function onSubmit(event: FormEvent) {
     event.preventDefault();
     const timestamp = nowIso();
-    onSaved({
+    setSaving(true);
+    setError('');
+    try {
+      await onSaved({
       id: initial?.id ?? nextProviderId(),
       name: name.trim(),
       category,
@@ -48,10 +53,15 @@ export function ProviderForm({ initial, onSaved }: { initial?: ProviderRow; onSa
       verification_status: verificationStatus,
       verification_date: initial?.verification_date ?? timestamp.slice(0, 10),
       verified_by: initial?.verified_by ?? 'iHEAL admin',
-      is_online: isOnline ? 1 : 0,
-      last_seen: timestamp,
-      created_at: initial?.created_at ?? timestamp,
-    });
+        is_online: isOnline ? 1 : 0,
+        last_seen: timestamp,
+        created_at: initial?.created_at ?? timestamp,
+      });
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : 'Could not save this provider.');
+    } finally {
+      setSaving(false);
+    }
   }
 
   return (
@@ -126,7 +136,10 @@ export function ProviderForm({ initial, onSaved }: { initial?: ProviderRow; onSa
           Available for chat now
         </label>
       </div>
-      <button type="submit" className="btn btn-primary h-10 text-[10.5px]">Save provider</button>
+      {error && <p role="alert" className="text-[9.5px] font-semibold text-[#b42318]">{error}</p>}
+      <button type="submit" disabled={saving} className="btn btn-primary h-10 text-[10.5px] disabled:opacity-60">
+        {saving ? 'Saving…' : 'Save provider'}
+      </button>
     </form>
   );
 }
