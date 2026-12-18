@@ -921,6 +921,7 @@ export function CycleClient({ today }: { today: string }) {
                       active ? 'border-[#e93b74] bg-[#fde7ef] text-[#c62a5e]' : 'border-[#ece9f4] bg-white text-ink-600',
                     ].join(' ')}
                   >
+                    {option.emoji && <span className="mr-1" aria-hidden="true">{option.emoji}</span>}
                     {option.label}
                   </button>
                 );

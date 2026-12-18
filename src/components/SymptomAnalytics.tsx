@@ -138,7 +138,10 @@ export function SymptomAnalytics() {
               </div>
               <div className="mt-3 flex flex-wrap gap-1.5">
                 {group.options.map((option) => (
-                  <span key={option.id} className="rounded-full bg-[#faf8ff] px-2 py-1 text-[9px] text-ink-600">{option.label}</span>
+                  <span key={option.id} className="rounded-full bg-[#faf8ff] px-2 py-1 text-[9px] text-ink-600">
+                    {option.emoji && <span className="mr-1" aria-hidden="true">{option.emoji}</span>}
+                    {option.label}
+                  </span>
                 ))}
               </div>
             </div>

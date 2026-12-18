@@ -4,8 +4,8 @@ import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import {
   Bell,
-  CalendarDays,
   ChevronRight,
+  Droplet,
   Dna,
   Flower2,
   Heart,
@@ -38,10 +38,10 @@ const TILES = [
   {
     href: '/cycle',
     label: 'Cycle Tracker',
-    icon: CalendarDays,
+    icon: Droplet,
     bg: '#e3f4ea',
     fg: '#2fa36b',
-    fill: false,
+    fill: true,
   },
   {
     href: '/rights',
