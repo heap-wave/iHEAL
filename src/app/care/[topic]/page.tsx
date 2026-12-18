@@ -191,6 +191,20 @@ export default async function TopicPage({ params }: { params: Promise<{ topic: s
                 <ArrowRight size={17} />
               </Link>
 
+              <Link
+                href="/find-support?category=Sickle%20Cell"
+                className="card card-press flex items-center gap-3 p-4"
+              >
+                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#fdecef] text-[#c62857]">
+                  <HeartPulse size={19} />
+                </span>
+                <span className="min-w-0 flex-1">
+                  <span className="block text-[12px] font-semibold text-ink-900">Find sickle cell support</span>
+                  <span className="mt-0.5 block text-[9.5px] text-ink-500">Support groups, clinics and referral services near you.</span>
+                </span>
+                <ChevronRight size={17} className="shrink-0 text-[#b3adc7]" />
+              </Link>
+
               <div className="rounded-[16px] border border-[#f6dada] bg-[#fdf1f1] p-4">
                 <div className="flex items-center gap-2 text-[#b3261e]">
                   <AlertTriangle size={16} />
