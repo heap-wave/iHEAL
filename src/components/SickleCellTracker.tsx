@@ -5,6 +5,7 @@ import { AlertTriangle, CalendarDays, Droplet, Plus, Thermometer, Trash2 } from 
 import { PhoneShell } from '@/components/PhoneShell';
 import { ScreenHeader } from '@/components/ScreenHeader';
 import { BottomNav } from '@/components/BottomNav';
+import { SickleMedicationManager } from '@/components/SickleMedicationManager';
 import { formatDate } from '@/lib/utils';
 
 type CrisisEntry = {
@@ -303,6 +304,8 @@ export function SickleCellTracker() {
               </div>
             ))}
           </div>
+
+          <SickleMedicationManager />
 
           <p className="mt-4 flex items-start gap-1.5 px-1 text-[9px] leading-relaxed text-ink-500">
             <CalendarDays size={11} className="mt-0.5 shrink-0" />
