@@ -8,13 +8,21 @@ import { ScreenHeader } from '@/components/ScreenHeader';
 export default function LogoutPage() {
   const router = useRouter();
 
-  function confirmLogout() {
-    localStorage.removeItem('iheal_name');
-    localStorage.removeItem('iheal_email');
-    localStorage.removeItem('iheal_identifier');
-    localStorage.removeItem('iheal_account_id');
-    localStorage.removeItem('iheal_role');
+  async function confirmLogout() {
+    try {
+      await fetch('/api/auth/logout', { method: 'POST', credentials: 'same-origin' });
+    } catch {
+      // continue with local cleanup
+    }
+    try {
+      localStorage.removeItem('iheal_name');
+      localStorage.removeItem('iheal_email');
+      localStorage.removeItem('iheal_identifier');
+      localStorage.removeItem('iheal_account_id');
+      localStorage.removeItem('iheal_role');
+    } catch {}
     router.replace('/login');
+    router.refresh();
   }
 
   return (

@@ -10,7 +10,7 @@ const NAV_ITEMS = [
   { label: 'Content', href: '/admin/content', icon: FileText },
   { label: 'Providers', href: '/admin/providers', icon: Users },
   { label: 'Referrals', href: '/admin/referrals', icon: ShieldCheck },
-  { label: 'Rainbo AI', href: '/admin/rainbo-ai', icon: Bot },
+  { label: 'AI Knowledge Base', href: '/admin/rainbo-ai', icon: Bot },
   { label: 'Analytics', href: '/admin/analytics', icon: BarChart3 },
   { label: 'Settings', href: '/admin/settings', icon: Settings },
 ];
@@ -76,18 +76,19 @@ export default function AdminSidebar() {
         </nav>
 
         <div className="mt-auto border-t border-white/12 pt-4">
-          <Link
-            href="/admin/login"
-            className="admin-nav-item text-[#cfc6ea]"
-            onClick={() => {
-              localStorage.removeItem('iheal_role');
-              localStorage.removeItem('iheal_account_id');
+          <button
+            type="button"
+            className="admin-nav-item w-full text-left text-[#cfc6ea]"
+            onClick={async () => {
+              try { await fetch('/api/auth/logout', { method: 'POST', credentials: 'same-origin' }); } catch {}
+              try { localStorage.removeItem('iheal_role'); localStorage.removeItem('iheal_account_id'); localStorage.removeItem('iheal_name'); } catch {}
               setOpen(false);
+              window.location.href = '/admin/login';
             }}
           >
             <LogOut size={17} />
             <span>Logout</span>
-          </Link>
+          </button>
         </div>
       </aside>
     </>

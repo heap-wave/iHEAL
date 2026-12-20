@@ -49,15 +49,22 @@ export default function AdminLoginPage() {
         setError('That security answer is not correct. This check is required at every admin login.');
         return;
       }
-      await fetch('/api/auth/login', {
+      const res = await fetch('/api/auth/login', {
         method: 'POST',
         headers: { 'content-type': 'application/json' },
+        credentials: 'same-origin',
         body: JSON.stringify({ identifier, password, securityAnswer: answer, portal: 'admin' }),
-      }).catch(() => null);
-      localStorage.setItem('iheal_name', challenge.fullName);
+      });
+      const data = (await res.json().catch(() => null)) as { success?: boolean; message?: string; data?: { user?: { name?: string; role?: string; id?: number | string } } } | null;
+      if (!res.ok || !data?.success || data?.data?.user?.role !== 'admin') {
+        setError(data?.message ?? 'Unable to sign in. Please check your details.');
+        return;
+      }
+      localStorage.setItem('iheal_name', data.data.user.name ?? challenge.fullName);
       localStorage.setItem('iheal_role', 'admin');
-      localStorage.setItem('iheal_account_id', challenge.id);
+      localStorage.setItem('iheal_account_id', String(data.data.user.id ?? challenge.id));
       router.push('/admin');
+      router.refresh();
     } catch {
       setError('We could not sign you in on this device. Please try again.');
     } finally {

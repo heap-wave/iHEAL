@@ -5,6 +5,8 @@ import { usePathname, useRouter } from 'next/navigation';
 import AdminSidebar from './AdminSidebar';
 import AdminTopbar from './AdminTopbar';
 
+type SessionUser = { role?: string; name?: string };
+
 export default function AdminShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const router = useRouter();
@@ -17,16 +19,25 @@ export default function AdminShell({ children }: { children: React.ReactNode }) 
       return;
     }
 
-    try {
-      if (window.localStorage.getItem('iheal_role') !== 'admin') {
-        router.replace('/admin/login');
-        return;
+    let cancelled = false;
+    (async () => {
+      try {
+        const res = await fetch('/api/auth/session', { credentials: 'same-origin', cache: 'no-store' });
+        const data = (await res.json().catch(() => null)) as { data?: { user?: SessionUser | null } } | null;
+        const role = data?.data?.user?.role;
+        if (!res.ok || (role !== 'admin' && role !== 'editor')) {
+          if (!cancelled) router.replace('/admin/login');
+          return;
+        }
+        if (!cancelled) setAuthorized(true);
+      } catch {
+        if (!cancelled) router.replace('/admin/login');
       }
-      setAuthorized(true);
-    } catch {
-      router.replace('/admin/login');
-    }
-  }, [isLoginPage, router]);
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [isLoginPage, router, pathname]);
 
   if (isLoginPage) return <>{children}</>;
 

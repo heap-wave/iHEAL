@@ -2,7 +2,7 @@
   "name": "iheal",
   "version": "1.0.0",
   "private": true,
-  "description": "iHEAL — Sierra Leone Women's Health, Safety, Rights & Empowerment Platform",
+  "description": "iHEAL \u2014 Sierra Leone Women's Health, Safety, Rights & Empowerment Platform",
   "scripts": {
     "dev": "next dev -p 3200",
     "build": "next build",
@@ -16,7 +16,7 @@
   "dependencies": {
     "@opennextjs/cloudflare": "^1.20.19",
     "lucide-react": "^0.468.0",
-    "next": "15.5.29",
+    "next": "15.5.31",
     "react": "19.1.10",
     "react-dom": "19.1.10"
   },
@@ -32,6 +32,6 @@
     "postcss": "^8.4.49",
     "tailwindcss": "^3.4.19",
     "typescript": "5.9.3",
-    "wrangler": "^4.168.0"
+    "wrangler": "^4.170.0"
   }
 }

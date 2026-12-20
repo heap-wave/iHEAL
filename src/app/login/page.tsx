@@ -75,7 +75,7 @@ export default function LoginPage() {
     setIdentifier((current) => current || localStorage.getItem('iheal_identifier') || '');
   }, []);
 
-  function completeLogin(account: Account) {
+  function completeLocalLogin(account: Account) {
     localStorage.setItem('iheal_name', account.fullName);
     localStorage.setItem('iheal_account_id', account.id);
     localStorage.setItem('iheal_role', account.role);
@@ -111,7 +111,31 @@ export default function LoginPage() {
         setError('That security answer is not correct. This check is required at every login.');
         return;
       }
-      completeLogin(challenge);
+
+      // Create a server-side session (HttpOnly cookie) for real auth/rate limiting.
+      const res = await fetch('/api/auth/login', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        credentials: 'same-origin',
+        body: JSON.stringify({ identifier, password, securityAnswer: answer, portal: 'public' }),
+      }).catch(() => null);
+
+      if (res && res.ok) {
+        const data = (await res.json().catch(() => null)) as { success?: boolean; data?: { user?: { id?: string|number; name?: string; role?: string } } } | null;
+        if (data?.success && data.data?.user) {
+          localStorage.setItem('iheal_name', data.data.user.name ?? challenge.fullName);
+          localStorage.setItem('iheal_account_id', String(data.data.user.id ?? challenge.id));
+          localStorage.setItem('iheal_role', data.data.user.role ?? challenge.role);
+          if (remember) localStorage.setItem('iheal_identifier', identifier);
+          else localStorage.removeItem('iheal_identifier');
+          router.push(data.data.user.role === 'admin' ? '/admin' : '/home');
+          router.refresh();
+          return;
+        }
+      }
+
+      // Fallback for no-DB/demo environments.
+      completeLocalLogin(challenge);
     } catch {
       setError('We could not sign you in on this device. Please try again.');
     } finally {

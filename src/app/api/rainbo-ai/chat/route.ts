@@ -3,12 +3,13 @@ import { generateRainboReply } from "@/lib/rainbo-ai/engine";
 import { detectIntentFlags } from "@/lib/rainbo-ai/knowledge";
 import { findDistrictInText } from "@/lib/rainbo-ai/copy";
 import type { RainboEscalation } from "@/lib/rainbo-ai/engine";
+import { getClientIp, isSameOrigin, rateLimit, sanitizeText } from "@/lib/security";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 const MAX_MESSAGE_LENGTH = 1000;
-const MAX_REQUESTS_PER_WINDOW = 30;
+const MAX_REQUESTS_PER_WINDOW = 20;
 const WINDOW_MS = 10 * 60 * 1000;
 
 type RainboConversationContext = {
@@ -47,23 +48,12 @@ type ChatResponse = {
   };
 };
 
-const attempts = new Map<string, { count: number; reset: number }>();
-
-function isRateLimited(key: string) {
-  const now = Date.now();
-  const entry = attempts.get(key);
-  if (!entry || entry.reset < now) {
-    attempts.set(key, { count: 1, reset: now + WINDOW_MS });
-    return false;
-  }
-  entry.count += 1;
-  return entry.count > MAX_REQUESTS_PER_WINDOW;
-}
+// rate limiting handled by shared security helper
 
 function parseChatRequest(body: unknown): RainboConversationContext | null {
   if (!body || typeof body !== "object" || Array.isArray(body)) return null;
   const value = body as Record<string, unknown>;
-  const message = typeof value.message === "string" ? value.message.trim() : "";
+  const message = typeof value.message === "string" ? sanitizeText(value.message, MAX_MESSAGE_LENGTH) : "";
   if (message.length < 1 || message.length > MAX_MESSAGE_LENGTH) return null;
 
   const context: RainboConversationContext = {
@@ -108,9 +98,12 @@ function parseChatRequest(body: unknown): RainboConversationContext | null {
 }
 
 export async function POST(request: Request) {
-  const ip = request.headers.get("x-forwarded-for") ?? "local";
-  const clientKey = ip.split(",")[0]?.trim() || "local";
-  if (isRateLimited(clientKey)) {
+  if (!isSameOrigin(request)) {
+    return NextResponse.json({ error: "Invalid request origin." }, { status: 403 });
+  }
+  const ip = getClientIp(request);
+  const limit = rateLimit(`rainbo-chat:${ip}`, MAX_REQUESTS_PER_WINDOW, WINDOW_MS, WINDOW_MS);
+  if (!limit.ok) {
     return NextResponse.json({ error: "Too many chat requests. Please wait a few minutes." }, { status: 429 });
   }
 

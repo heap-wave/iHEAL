@@ -1,4 +1,10 @@
+# Public site URL (used for origin checks/CORS allowlist)
+NEXT_PUBLIC_SITE_URL=http://localhost:3200
+# Optional comma-separated extra allowed origins
+ALLOWED_ORIGINS=
+
+# Supabase (optional; not required for local SQLite mode)
 SUPABASE_URL=
 SUPABASE_ANON_KEY=
+# Never expose the service role key to the browser/client. Server-only.
 SUPABASE_SERVICE_ROLE_KEY=
-NEXT_PUBLIC_SITE_URL=http://localhost:3200
