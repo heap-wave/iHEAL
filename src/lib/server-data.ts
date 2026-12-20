@@ -10,7 +10,7 @@ import {
 import type { ContentRow, ProviderRow } from './types';
 
 const SEED_KEY = 'sample_seed_version';
-const SEED_VERSION = '1';
+const SEED_VERSION = '3';
 
 const SCHEMA = [
   `CREATE TABLE IF NOT EXISTS content (
@@ -216,6 +216,42 @@ function insertProvider(row: ProviderRow, explicitId = true): void {
   }
 }
 
+function upsertSeedContent(row: ContentRow): void {
+  const db = getDb();
+  const existing = db.prepare('SELECT id FROM content WHERE slug = ?').get(row.slug) as { id: number } | undefined;
+  if (!existing) {
+    insertContent(row, false);
+    return;
+  }
+  db.prepare(
+    `UPDATE content SET
+      title = ?, slug = ?, module = ?, category = ?, excerpt = ?, body = ?, status = ?,
+      author = ?, reviewer = ?, review_date = ?, next_review_date = ?, read_minutes = ?,
+      icon = ?, tone = ?, views = ?, published_at = ?, updated_at = ?
+     WHERE id = ?`,
+  ).run(...contentValues(row), existing.id);
+}
+
+function upsertSeedProvider(row: ProviderRow): void {
+  const db = getDb();
+  const existing = (
+    db.prepare('SELECT id FROM providers WHERE name = ? AND phone = ?').get(row.name, row.phone) ??
+    db.prepare('SELECT id FROM providers WHERE id = ?').get(row.id)
+  ) as { id: number } | undefined;
+  if (!existing) {
+    insertProvider(row, false);
+    return;
+  }
+  db.prepare(
+    `UPDATE providers SET
+      name = ?, category = ?, description = ?, address = ?, district = ?, community = ?, phone = ?,
+      email = ?, hours = ?, distance_km = ?, open_now = ?, lat = ?, lng = ?, services = ?,
+      languages = ?, eligibility = ?, referral_procedure = ?, verification_status = ?,
+      verification_date = ?, verified_by = ?, created_at = ?, is_online = ?, last_seen = ?
+     WHERE id = ?`,
+  ).run(...providerValues(row), existing.id);
+}
+
 function setSeedVersion(): void {
   getDb()
     .prepare('INSERT INTO settings (key, value) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value')
@@ -254,14 +290,8 @@ function seedIfNeeded(): void {
 
   db.exec('BEGIN');
   try {
-    for (const row of SAMPLE_CONTENT) {
-      const exists = db.prepare('SELECT id FROM content WHERE slug = ?').get(row.slug);
-      if (!exists) insertContent(row, false);
-    }
-    for (const row of SAMPLE_PROVIDERS) {
-      const exists = db.prepare('SELECT id FROM providers WHERE name = ? AND phone = ?').get(row.name, row.phone);
-      if (!exists) insertProvider(row, false);
-    }
+    for (const row of SAMPLE_CONTENT) upsertSeedContent(row);
+    for (const row of SAMPLE_PROVIDERS) upsertSeedProvider(row);
     setSeedVersion();
     db.exec('COMMIT');
   } catch (error) {
