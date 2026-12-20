@@ -177,4 +177,5 @@ export const PROVIDER_CATEGORIES = [
   'Child Protection',
   'Shelter',
   'Mental Health',
+  'Sickle Cell',
 ] as const;

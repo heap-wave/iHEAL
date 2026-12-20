@@ -36,11 +36,19 @@ export default function AdminContentViewPage() {
           </div>
 
           <div className="admin-card p-4 sm:p-6">
-            <span className="chip bg-brand-50 text-brand-700">{content.status === 'published' ? 'Published' : 'Draft'}</span>
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="chip bg-brand-50 text-brand-700">{content.status === 'published' ? 'Published' : 'Draft'}</span>
+              {!content.review_date && <span className="chip bg-[#fff4dc] text-[#9a6700]">Pending clinical review</span>}
+            </div>
             <p className="mt-3 text-[12px] leading-relaxed text-ink-600">{content.excerpt}</p>
             <div className="mt-4 flex flex-wrap gap-4 border-y border-[#eeeaf7] py-3 text-[9.5px] text-ink-500">
               <span className="inline-flex items-center gap-1.5"><Clock3 size={12} /> {content.read_minutes} min read</span>
-              <span className="inline-flex items-center gap-1.5"><ShieldCheck size={12} className="text-[#2fa36b]" /> {content.reviewer ?? 'Reviewed'}</span>
+              <span className="inline-flex items-center gap-1.5">
+                <ShieldCheck size={12} className={content.review_date ? 'text-[#2fa36b]' : 'text-[#c99b45]'} />
+                {content.review_date ? content.reviewer ?? 'Reviewed' : 'Pending clinical review'}
+              </span>
+              {content.review_date && <span>Reviewed {content.review_date}</span>}
+              {content.next_review_date && <span>Next review {content.next_review_date}</span>}
               <span>{content.views} views</span>
             </div>
             <div className="mt-4">

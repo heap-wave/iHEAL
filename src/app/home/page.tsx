@@ -6,6 +6,7 @@ import {
   Bell,
   CalendarDays,
   ChevronRight,
+  Dna,
   Flower2,
   Heart,
   MapPin,
@@ -65,6 +66,14 @@ const TILES = [
     bg: '#fdf1da',
     fg: '#e0961f',
     fill: true,
+  },
+  {
+    href: '/care/sickle-cell',
+    label: 'Sickle Cell',
+    icon: Dna,
+    bg: '#fdecef',
+    fg: '#c62857',
+    fill: false,
   },
   {
     href: '/rainbo',

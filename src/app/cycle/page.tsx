@@ -1,4 +1,3 @@
-import { getContent } from '@/lib/data';
 import { getDashboardStats } from '@/lib/data';
 import { todayISO } from '@/lib/utils';
 import { CycleClient } from './CycleClient';

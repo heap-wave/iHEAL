@@ -8,8 +8,14 @@ import type { ProviderRow } from '@/lib/types';
 
 export default function AdminProvidersPage() {
   const [providers, setProviders] = useState<ProviderRow[]>([]);
+  const [notice, setNotice] = useState('');
 
-  useEffect(() => setProviders(getAllProviders()), []);
+  useEffect(() => {
+    setProviders(getAllProviders());
+    if (new URLSearchParams(window.location.search).get('notice') === 'local-only') {
+      setNotice('Saved on this device. Shared publishing is unavailable in this deployment, so public pages were not updated.');
+    }
+  }, []);
 
   return (
     <div className="mx-auto w-full max-w-[1400px] space-y-5">
@@ -20,6 +26,13 @@ export default function AdminProvidersPage() {
         </div>
         <Link href="/admin/providers/new" className="btn btn-primary h-9 text-[10.5px]"><Plus size={14} /> Add Provider</Link>
       </div>
+
+      {notice && (
+        <div role="status" className="admin-card flex flex-wrap items-center justify-between gap-3 border-[#f3d9a4] bg-[#fff8e6] p-3.5 text-[10px] font-semibold text-[#8a5a12]">
+          <span>{notice}</span>
+          <button type="button" onClick={() => setNotice('')} className="btn btn-ghost h-8 px-3 text-[9.5px]">Dismiss</button>
+        </div>
+      )}
 
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3">
         {providers.map((provider) => (

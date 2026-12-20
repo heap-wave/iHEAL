@@ -4,15 +4,20 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { ArrowLeft } from 'lucide-react';
 import { ProviderForm } from '@/components/ProviderForm';
-import { upsertProvider } from '@/lib/admin-data';
+import { persistProvider, replaceProviderRow, upsertProvider } from '@/lib/admin-data';
 import type { ProviderRow } from '@/lib/types';
 
 export default function AdminProviderNewPage() {
   const router = useRouter();
 
-  function onSaved(row: ProviderRow) {
+  async function onSaved(row: ProviderRow) {
     upsertProvider(row);
-    router.push('/admin/providers');
+    const result = await persistProvider(row);
+    if (!result.ok) throw new Error(result.message ?? 'Could not save this provider.');
+    if (result.row && result.row.id !== row.id) {
+      replaceProviderRow(row.id, result.row);
+    }
+    router.push(result.shared ? '/admin/providers' : '/admin/providers?notice=local-only');
   }
 
   return (

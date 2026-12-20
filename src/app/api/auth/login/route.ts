@@ -1,5 +1,7 @@
 import { NextResponse } from 'next/server';
 import { ADMIN_ACCOUNT, DEMO_ACCOUNT, hashValue, normalizeAnswer } from '@/lib/accounts';
+import { createSession, SESSION_COOKIE } from '@/lib/auth';
+import { getDb, hasDb } from '@/lib/db';
 
 type LoginPayload = {
   identifier?: string;
@@ -87,7 +89,7 @@ export async function POST(request: Request) {
     return NextResponse.json({ success: false, message: 'Please use the admin portal for this account.' }, { status: 403 });
   }
 
-  return NextResponse.json({
+  const response = NextResponse.json({
     success: true,
     data: {
       user: {
@@ -99,4 +101,25 @@ export async function POST(request: Request) {
       },
     },
   });
+
+  if (hasDb()) {
+    try {
+      const dbUser = getDb()
+        .prepare('SELECT id FROM users WHERE role = ? ORDER BY id LIMIT 1')
+        .get(user.role) as { id: number } | undefined;
+      const userId = dbUser?.id ?? (user.role === 'admin' ? 1 : 2);
+      const token = createSession(userId, user.role);
+      response.cookies.set(SESSION_COOKIE, token, {
+        httpOnly: true,
+        sameSite: 'lax',
+        path: '/',
+        maxAge: 8 * 60 * 60,
+        secure: process.env.NODE_ENV === 'production',
+      });
+    } catch {
+      // Local-only deployments can still sign in; shared writes report their own status.
+    }
+  }
+
+  return response;
 }

@@ -5,6 +5,7 @@ import Link from 'next/link';
 import {
   Baby,
   CalendarHeart,
+  Dna,
   HeartPulse,
   MapPin,
   Scale,
@@ -52,6 +53,11 @@ export default function LearnPage() {
           key: 'Maternal Health',
           slug: 'maternal-health',
           title: 'Maternal Health: Healthy Mothers, Healthy Babies',
+        },
+        {
+          key: 'Sickle Cell',
+          slug: 'sickle-cell',
+          title: 'Sickle Cell: Living Well and Managing Crises',
         },
       ],
     [],
@@ -191,6 +197,9 @@ function WellnessTab({ modules }: { modules: { key: string; slug: string; title:
               )}
               {module.key === 'Maternal Health' && (
                 <Baby size={18} className="text-violet-600" />
+              )}
+              {module.key === 'Sickle Cell' && (
+                <Dna size={18} className="text-[#c62857]" />
               )}
             </span>
             <span className="text-[11px] font-medium text-ink-900 line-clamp-1">

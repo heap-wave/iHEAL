@@ -21,10 +21,14 @@ function publishedLabel(value: string) {
 export default function AdminContentPage() {
   const [tab, setTab] = useState<string>('');
   const [contents, setContents] = useState<ContentRow[]>([]);
+  const [notice, setNotice] = useState('');
 
   useEffect(() => {
     const rows = getAllContent();
     setContents(tab ? rows.filter((row) => row.module === tab) : rows);
+    if (new URLSearchParams(window.location.search).get('notice') === 'local-only') {
+      setNotice('Saved on this device. Shared publishing is unavailable in this deployment, so public pages were not updated.');
+    }
   }, [tab]);
 
   return (
@@ -38,6 +42,13 @@ export default function AdminContentPage() {
           <Plus size={14} /> Add Content
         </Link>
       </div>
+
+      {notice && (
+        <div role="status" className="admin-card flex flex-wrap items-center justify-between gap-3 border-[#f3d9a4] bg-[#fff8e6] p-3.5 text-[10px] font-semibold text-[#8a5a12]">
+          <span>{notice}</span>
+          <button type="button" onClick={() => setNotice('')} className="btn btn-ghost h-8 px-3 text-[9.5px]">Dismiss</button>
+        </div>
+      )}
 
       <div className="admin-card overflow-hidden">
         <div className="flex gap-1 overflow-x-auto border-b border-[#eeeaf7] px-3 py-3 no-scrollbar">
@@ -76,6 +87,7 @@ export default function AdminContentPage() {
                       <div>
                         <p className="font-semibold text-ink-900">{content.title}</p>
                         <p className="mt-0.5 text-[9.5px] text-ink-500">{content.category}</p>
+                        {!content.review_date && <p className="mt-0.5 text-[9px] font-semibold text-[#9a6700]">Pending clinical review</p>}
                       </div>
                     </div>
                   </td>
@@ -105,6 +117,7 @@ export default function AdminContentPage() {
                 <div className="min-w-0">
                   <p className="text-[11.5px] font-semibold text-ink-900">{content.title}</p>
                   <p className="mt-1 text-[9.5px] text-ink-500">{publishedLabel(content.published_at)}</p>
+                  {!content.review_date && <p className="mt-1 text-[9px] font-semibold text-[#9a6700]">Pending clinical review</p>}
                 </div>
                 <span className={`status-pill ${content.status === 'published' ? 'bg-[#e5f7ee] text-[#237a53]' : 'bg-[#fff2d8] text-[#9a6700]'}`}>
                   {content.status === 'published' ? 'Published' : 'Draft'}
