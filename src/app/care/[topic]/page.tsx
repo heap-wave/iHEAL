@@ -185,8 +185,8 @@ export default async function TopicPage({ params }: { params: Promise<{ topic: s
                   <ClipboardList size={19} />
                 </span>
                 <span className="min-w-0 flex-1">
-                  <span className="block text-[12px] font-semibold">Pain & crisis tracker</span>
-                  <span className="mt-0.5 block text-[9.5px] text-white/70">Record pain days privately on this device.</span>
+                  <span className="block text-[12px] font-semibold">Pain, crisis & medication tracker</span>
+                  <span className="mt-0.5 block text-[9.5px] text-white/70">Log pain, track medications, and get refill reminders privately.</span>
                 </span>
                 <ArrowRight size={17} />
               </Link>
