@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
+import { useSearchParams } from 'next/navigation';
 import { Crosshair, MapPin, MessageCircle, Navigation, Plus, Search } from 'lucide-react';
 import { PhoneShell } from '@/components/PhoneShell';
 import { ScreenHeader } from '@/components/ScreenHeader';
@@ -56,7 +57,27 @@ function mapPoint(lat: number | null, lng: number | null, center: UserLocation) 
   };
 }
 
+function toTitleCase(value: string) {
+  return value
+    .trim()
+    .toLowerCase()
+    .split(/\s+/)
+    .map((part) => (part ? part[0].toUpperCase() + part.slice(1) : part))
+    .join(' ');
+}
+
+function normalizeCategory(value: string | null | undefined) {
+  if (!value) return '';
+  const raw = value.trim();
+  if (!raw) return '';
+  const lower = raw.toLowerCase();
+  const known = ['Healthcare', 'Legal', 'Counselling', 'Shelter', 'GBV Response', 'Family Planning', 'Mental Health', 'Child Protection'];
+  const match = known.find((item) => item.toLowerCase() === lower);
+  return match ?? toTitleCase(raw);
+}
+
 export default function FindSupportPage() {
+  const searchParams = useSearchParams();
   const [search, setSearch] = useState('');
   const [selectedCategory, setSelectedCategory] = useState<string>('all');
   const [selectedDistrict, setSelectedDistrict] = useState<string>('all');
@@ -66,6 +87,20 @@ export default function FindSupportPage() {
   const [locationMessage, setLocationMessage] = useState('');
   const [selectedProviderId, setSelectedProviderId] = useState<number | null>(null);
   const [chatProvider, setChatProvider] = useState<ProviderRow | null>(null);
+
+  const requestedCategories = useMemo(() => {
+    const multi = (searchParams.get('categories') || '')
+      .split(',')
+      .map((value) => normalizeCategory(value))
+      .filter(Boolean);
+    const single = normalizeCategory(searchParams.get('category'));
+    return Array.from(new Set([...(single ? [single] : []), ...multi]));
+  }, [searchParams]);
+
+  useEffect(() => {
+    if (requestedCategories.length === 0) return;
+    setSelectedCategory((current) => (requestedCategories.includes(normalizeCategory(current)) ? current : requestedCategories[0]));
+  }, [requestedCategories]);
 
   const requestLocation = useCallback(() => {
     if (typeof navigator === 'undefined' || !navigator.geolocation) {
@@ -101,24 +136,34 @@ export default function FindSupportPage() {
     if (view === 'map' && locationStatus === 'idle') requestLocation();
   }, [view, locationStatus, requestLocation]);
 
+  const categoryFilterSet = useMemo(() => {
+    if (selectedCategory !== 'all') return new Set([normalizeCategory(selectedCategory)]);
+    if (requestedCategories.length > 0) return new Set(requestedCategories);
+    return null;
+  }, [selectedCategory, requestedCategories]);
+
   const providers = useMemo(
     () => getProviders({
-      category: selectedCategory === 'all' ? undefined : selectedCategory,
+      category: undefined,
       district: selectedDistrict === 'all' ? undefined : selectedDistrict,
       search: search || undefined,
     }),
-    [search, selectedCategory, selectedDistrict],
+    [search, selectedDistrict],
   );
 
   const filteredProviders = useMemo(() => {
-    if (!search.trim()) return providers;
+    let rows = providers;
+    if (categoryFilterSet) {
+      rows = rows.filter((provider) => categoryFilterSet.has(normalizeCategory(provider.category)));
+    }
+    if (!search.trim()) return rows;
     const q = search.trim().toLowerCase();
-    return providers.filter((p) =>
+    return rows.filter((p) =>
       p.name.toLowerCase().includes(q) ||
       (p.services && p.services.toLowerCase().includes(q)) ||
       (p.address && p.address.toLowerCase().includes(q))
     );
-  }, [providers, search]);
+  }, [providers, search, categoryFilterSet]);
 
   const center = location ?? FALLBACK_LOCATION;
   const providersWithDistance = useMemo(
@@ -130,10 +175,13 @@ export default function FindSupportPage() {
   );
 
   const selectedProvider = providersWithDistance.find((provider) => provider.id === selectedProviderId) ?? null;
-  const categoryOptions = useMemo(() => [
-    { value: 'all', label: 'All Services' },
-    ...FIND_SUPPORT_CATEGORIES.map((category) => ({ value: category, label: category })),
-  ], []);
+  const categoryOptions = useMemo(() => {
+    const base = requestedCategories.length > 0 ? requestedCategories : Array.from(FIND_SUPPORT_CATEGORIES);
+    return [
+      { value: 'all', label: requestedCategories.length > 0 ? 'All health services' : 'All Services' },
+      ...base.map((category) => ({ value: category, label: category })),
+    ];
+  }, [requestedCategories]);
 
   return (
     <PhoneShell statusTone="dark">

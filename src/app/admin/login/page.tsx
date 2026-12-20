@@ -112,9 +112,9 @@ export default function AdminLoginPage() {
 
           <form onSubmit={onSubmit} className="mt-6 space-y-4">
             <div className="relative">
-              <UserRound size={17} className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-[#8b84a3]" />
+              <UserRound size={17} className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-[#8b84a3]" />
               <input
-                className="input h-[46px] pl-10"
+                className="input h-[46px] !pl-11"
                 placeholder="Username or Phone Number"
                 type="text"
                 autoComplete="username"
@@ -129,9 +129,9 @@ export default function AdminLoginPage() {
               />
             </div>
             <div className="relative">
-              <LockKeyhole size={17} className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-[#8b84a3]" />
+              <LockKeyhole size={17} className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-[#8b84a3]" />
               <input
-                className="input h-[46px] px-10"
+                className="input h-[46px] !pl-11 !pr-11"
                 placeholder="Password"
                 type={showPassword ? 'text' : 'password'}
                 autoComplete="current-password"

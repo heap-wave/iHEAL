@@ -147,7 +147,7 @@ export default async function TopicPage({ params }: { params: Promise<{ topic: s
           <Link href="/find-support?category=Healthcare" className="mt-4 flex items-center justify-between rounded-[16px] bg-brand-900 px-4 py-4 text-white">
             <span>
               <span className="block text-[12px] font-semibold">Speak to a health worker</span>
-              <span className="mt-0.5 block text-[9.5px] text-white/70">Find verified clinics and services near you.</span>
+              <span className="mt-0.5 block text-[9.5px] text-white/70">Find verified healthcare support services near you.</span>
             </span>
             <ArrowRight size={17} />
           </Link>

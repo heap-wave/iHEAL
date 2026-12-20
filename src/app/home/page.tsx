@@ -117,28 +117,28 @@ export default function HomePage() {
           {/* Banner */}
           <Link
             href="/learn"
-            className="relative mt-4 block min-h-[150px] overflow-hidden rounded-[18px] bg-[#3b1e8d] shadow-[0_12px_26px_-16px_rgba(60,31,142,0.7)] sm:h-[148px]"
+            className="relative mt-4 block min-h-[184px] overflow-hidden rounded-[18px] bg-[#3b1e8d] shadow-[0_12px_26px_-16px_rgba(60,31,142,0.7)] sm:h-[184px]"
           >
             <div className="absolute inset-0 bg-[linear-gradient(105deg,#4b2394_0%,#40208d_42%,#6b3bbd_70%,#3b1e8d_100%)]" />
-            <div className="pattern-soft absolute inset-0 opacity-40" />
-            <div className="absolute bottom-0 right-0 flex items-end">
+            <div className="pattern-soft absolute inset-0 opacity-35" />
+            <div className="absolute inset-y-0 right-0 z-[2] flex items-end justify-end gap-0 pr-1">
               <img
-                src="/images/eunice-cutout.webp"
+                src="/images/eunice-home.webp"
                 alt="A smiling health worker"
-                className="h-[132px] w-auto max-w-[112px] object-contain object-bottom opacity-95 min-[360px]:h-[146px]"
+                className="h-[150px] w-auto max-w-[38%] object-contain object-bottom brightness-[1.04] contrast-[1.08] saturate-[1.02] drop-shadow-[0_8px_12px_rgba(20,10,50,0.24)] min-[360px]:h-[164px]"
               />
               <img
-                src="/images/doctor-cutout.webp"
+                src="/images/doctor-home.webp"
                 alt="A smiling doctor"
-                className="-ml-8 h-[154px] w-auto max-w-[124px] object-contain object-bottom opacity-95 min-[360px]:-ml-10 min-[360px]:h-[168px]"
+                className="h-[162px] w-auto max-w-[42%] object-contain object-bottom brightness-[1.05] contrast-[1.08] saturate-[1.02] drop-shadow-[0_8px_12px_rgba(20,10,50,0.24)] min-[360px]:h-[178px]"
               />
             </div>
-            <div className="absolute inset-0 bg-[linear-gradient(to_right,rgba(59,30,141,0.9)_0%,rgba(59,30,141,0.6)_45%,transparent_72%)]" />
-            <div className="absolute inset-0 z-10 flex flex-col items-start justify-center p-4 pr-[36%] min-[360px]:pr-[42%]">
-              <p className="max-w-[64%] text-[13.5px] font-bold leading-[1.28] tracking-[-0.01em] text-white min-[360px]:max-w-none min-[360px]:text-[14.5px]">
+            <div className="absolute inset-0 z-[1] bg-[linear-gradient(to_right,rgba(59,30,141,0.97)_0%,rgba(59,30,141,0.86)_40%,rgba(59,30,141,0.30)_62%,rgba(59,30,141,0.08)_100%)]" />
+            <div className="absolute inset-0 z-10 flex flex-col items-start justify-center p-4 pr-[46%]">
+              <p className="max-w-[64%] text-[13.5px] font-medium leading-[1.28] tracking-[-0.01em] text-white min-[360px]:max-w-none min-[360px]:text-[14.5px]">
                 Together for a Healthier, Safer and More Empowered Sierra Leone
               </p>
-              <span className="mt-2.5 inline-flex items-center gap-1 rounded-full bg-white px-3 py-1.5 text-[9.5px] font-semibold text-brand-800">
+              <span className="mt-2.5 inline-flex items-center gap-1 rounded-full bg-white px-3 py-1.5 text-[9.5px] font-medium text-brand-800">
                 Learn More <ChevronRight size={11} />
               </span>
             </div>
@@ -153,15 +153,15 @@ export default function HomePage() {
                 <Link
                   key={tile.href}
                   href={tile.href}
-                  className="group flex h-[104px] flex-col items-center justify-center rounded-[16px] px-1.5 text-center transition-transform active:scale-[0.97]"
+                  className="group flex min-h-[118px] flex-col items-center justify-center rounded-[16px] px-1.5 py-3 text-center transition-transform active:scale-[0.97]"
                   style={{ background: tile.bg }}
                 >
-                  <span className="mb-2 flex h-9 w-9 items-center justify-center rounded-full bg-white/55 shadow-[0_1px_0_rgba(255,255,255,0.7)_inset] overflow-hidden">
+                  <span className="mb-2.5 flex h-14 w-14 items-center justify-center rounded-full bg-white/70 shadow-[0_1px_0_rgba(255,255,255,0.75)_inset] overflow-hidden">
                     {'image' in tile && tile.image ? (
                       <img src={tile.image} alt="" className="h-full w-full object-cover" />
                     ) : (() => {
                       const Icon = tile.icon;
-                      return Icon ? <Icon size={19} strokeWidth={2} style={{ color: tile.fg }} fill={tile.fill ? tile.fg : 'none'} /> : null;
+                      return Icon ? <Icon size={28} strokeWidth={2.1} style={{ color: tile.fg }} fill={tile.fill ? tile.fg : 'none'} /> : null;
                     })()}
                   </span>
                   <span className="text-[10.5px] font-semibold leading-[1.25] text-ink-900">{tile.label}</span>
