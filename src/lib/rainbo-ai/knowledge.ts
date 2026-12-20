@@ -77,9 +77,9 @@ export function detectIntentFlags(query: string) {
   const q = normalize(query);
   const has = (terms: string[]) => terms.some((t) => includesTerm(q, t));
   return {
-    immediateDanger: has(['immediate danger', 'danger now', 'being attacked', 'attacked now', 'threatening me', 'unsafe right now', 'help now', 'kill me', 'going to kill', 'emergency']),
-    childSurvivor: has(['child', 'minor', 'under 18', 'teen', 'adolescent', 'girl', 'boy', '15 year', '14 year', '13 year', '12 year', '16 year', '17 year']),
-    selfHarm: has(['suicide', 'suicidal', 'self harm', 'kill myself', 'end my life', 'want to die', 'hurt myself', 'no reason to live']),
+    immediateDanger: has(['immediate danger', 'danger now', 'in danger', 'not safe', 'unsafe', 'being attacked', 'attacked', 'attacked now', 'threatening me', 'threat', 'unsafe right now', 'help now', 'kill me', 'going to kill', 'emergency', 'call emergency', '999', '112', 'ambulance', 'rape now', 'being raped', 'assault now', 'trapped', 'followed', 'hiding']),
+    childSurvivor: has(['child', 'child survivor', 'minor', 'under 18', 'under eighteen', 'teen', 'adolescent', 'girl', 'boy', 'young girl', 'young boy', '15 year', '14 year', '13 year', '12 year', '16 year', '17 year']),
+    selfHarm: has(['suicide', 'suicidal', 'self harm', 'self-harm', 'kill myself', 'end my life', 'end it all', 'want to die', 'hurt myself', 'no reason to live']),
     wantsReferral: has(['refer', 'referral', 'connect me', 'send me', 'report', 'see someone', 'talk to someone', 'visit', 'appointment', 'nearest centre', 'nearest center']),
     asksDiagnosis: has(['diagnose', 'diagnosis', 'what illness', 'do i have']),
     asksPrescription: has(['prescribe', 'prescription', 'dosage', 'what medicine', 'which drug', 'tablet', 'dose']),

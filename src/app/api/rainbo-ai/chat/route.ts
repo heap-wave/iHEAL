@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { generateRainboReply } from "@/lib/rainbo-ai/engine";
 import { detectIntentFlags } from "@/lib/rainbo-ai/knowledge";
+import { findDistrictInText } from "@/lib/rainbo-ai/copy";
 import type { RainboEscalation } from "@/lib/rainbo-ai/engine";
 
 export const runtime = "nodejs";
@@ -32,6 +33,7 @@ type ChatResponse = {
   escalation: RainboEscalation;
   showConsent?: boolean;
   confidence?: "high" | "medium" | "low";
+  riskLevel?: "critical" | "high" | "moderate" | "low";
   citations?: string[];
   safety?: {
     flags: ReturnType<typeof detectIntentFlags>;
@@ -71,8 +73,9 @@ function parseChatRequest(body: unknown): RainboConversationContext | null {
 
   if (value.district !== undefined && value.district !== null) {
     if (typeof value.district !== "string") return null;
-    context.district = value.district.trim();
-    if (context.district.length > 100) return null;
+    const trimmed = value.district.trim();
+    if (trimmed.length > 100) return null;
+    context.district = findDistrictInText(trimmed);
   }
 
   if (value.lang !== undefined && value.lang !== null) {
@@ -123,9 +126,10 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "A valid message of 1–1000 characters is required." }, { status: 400 });
   }
 
+  const district = parsed.district ?? findDistrictInText(parsed.message);
   const reply = generateRainboReply({
     message: parsed.message,
-    district: parsed.district,
+    district,
     lang: parsed.lang,
     consentGranted: parsed.consentGranted,
     showIntake: parsed.showIntake,

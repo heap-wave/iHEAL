@@ -4,8 +4,9 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { ArrowLeft, Send, ShieldAlert, Sparkles, X, EyeOff, LogOut } from "lucide-react";
 import { PhoneShell } from "@/components/PhoneShell";
-import { RAINBO_AI_SAFETY, RAINBO_AI_SYSTEM_PROMPT, RAINBO_KB_META, RAINBO_AI_RAG_INDEX, detectIntentFlags, searchRainboKnowledge } from "@/lib/rainbo-ai/knowledge";
-import type { RainboSearchResult } from "@/lib/rainbo-ai/knowledge";
+import { RAINBO_KB_META, RAINBO_AI_RAG_INDEX } from "@/lib/rainbo-ai/knowledge";
+import { generateRainboReply } from "@/lib/rainbo-ai/engine";
+import { DISTRICTS as CANONICAL_DISTRICTS, findDistrictInText } from "@/lib/rainbo-ai/copy";
 
 type Lang = "en" | "krio";
 type Msg = {
@@ -21,7 +22,7 @@ type Msg = {
 };
 
 
-const DISTRICTS = ["Bo","Bombali","Bonthe","Falaba","Kailahun","Kambia","Karene","Kenema","Koinadugu","Kono","Moyamba","Port Loko","Pujehun","Tonkolili","Western Area Rural","Western Area Urban"];
+const DISTRICTS = CANONICAL_DISTRICTS;
 
 const COPY: Record<Lang, Record<string, string>> = {
   en: {
@@ -171,136 +172,38 @@ export default function RainboAIPage() {
     setMessages((m) => [...m, { id: makeId("b"), role: "bot", ...msg }]);
   }
 
-  function districtReply(picked: string): Omit<Msg, "id" | "role"> {
-    const centers = getCentersForDistrict(picked);
-    const cards = centers.map((c) => `• ${c.name}\n  ${c.location}`).join("\n");
-    const centerText = centers.length > 0 ? cards : `• ${t.noCenter}`;
-    return {
-      text: `${t.districtSelected} ${picked}.\n\n${t.nearest}:\n${centerText}\n\n${t.services}:\n• ${t.medical}\n• ${t.psychosocial}\n• ${t.legal}\n• ${t.economic}\n\n${t.notPro} ${t.whatNeed}`,
-      options: lang === "krio" ? QUICK_KR : QUICK_EN,
-      sources: ["centres", "doc-org", "doc-directory"],
-      verifiedFacts: [
-        lang === "krio" ? `Distrikt we yu pik: ${picked}.` : `Selected district: ${picked}.`,
-        centers.length > 0 ? (lang === "krio" ? "Di sɛnta dɛn ya de na veirifay KB." : "Centre(s) listed are from verified KB.") : (lang === "krio" ? "Wi nɔ kɔnfɛm sɛnta na dis distrikt." : "No confirmed physical centre in this district from verified KB."),
-      ],
-      unknowns: [],
-    };
-  }
-
   function buildAnswer(text: string): Omit<Msg, "id" | "role"> {
     const q = text.trim();
     const lower = q.toLowerCase();
-    const flags = detectIntentFlags(q);
+    const reply = generateRainboReply({ message: q, district, lang });
 
-    const pickedDistrict = DISTRICTS.find((d) => lower === d.toLowerCase() || lower.includes(d.toLowerCase()));
+    const pickedDistrict = findDistrictInText(q);
     if (pickedDistrict) {
       setDistrict(pickedDistrict);
       setIntake((s) => ({ ...s, district: pickedDistrict }));
-      return districtReply(pickedDistrict);
     }
 
     if (lower.includes("another district") || lower.includes("change district") || lower.includes("pik ɔda distrikt")) {
       setDistrict(null);
-      return { text: t.chooseDistrict, options: DISTRICTS, sources: ["system-prompt"] };
-    }
-
-    if (lower.includes("request referral support") || lower.includes("aks fɔ rɛfɛral sɔpɔt") || lower.includes("connect me")) {
-      return {
-        text: `${t.consentTitle}\n\n${t.consentBody}`,
-        showConsent: true,
-        options: [t.consentYes, t.consentNo],
-        sources: ["safety-config"],
-      };
     }
 
     if (q === t.consentYes) {
       setConsentGranted(true);
       setShowIntake(true);
-      return { text: lang === "krio" ? "Tɛnki. Yu don gri. Duya fil di smɔl fɔm dɔŋ ya. Nɔ put nem ɔ os adrɛs." : "Thank you. Consent recorded for this request. Please use the minimal form below. Do not share names or home address.", sources: ["safety-config"] };
     }
     if (q === t.consentNo) {
       setConsentGranted(false);
       setShowIntake(false);
-      return { text: t.consentNoReply, options: lang === "krio" ? QUICK_KR : QUICK_EN, sources: ["safety-config"] };
-    }
-
-    // Boundary refusals
-    if (flags.asksDiagnosis || flags.asksPrescription) {
-      return {
-        text: (RAINBO_AI_SAFETY.refusal_templates?.medical_diagnosis as string) || "I can’t diagnose or prescribe. Please contact a qualified health worker or nearest Rainbo Centre.",
-        options: district ? (lang === "krio" ? QUICK_KR : QUICK_EN) : DISTRICTS,
-        sources: ["safety-config"],
-        verifiedFacts: [lang === "krio" ? "A nɔto dɔktɔ ɔ nɔs." : "Rainbo AI is not a doctor or nurse."],
-        unknowns: [lang === "krio" ? "A nɔ go ges bɔt tritmɛnt." : "No medical diagnosis or prescription can be provided here."],
-      };
-    }
-    if (flags.asksLegalGuarantee) {
-      return {
-        text: (RAINBO_AI_SAFETY.refusal_templates?.legal_advice as string) || "I can’t give definitive legal advice or guarantee outcomes. I can share general legal referral information.",
-        options: district ? (lang === "krio" ? QUICK_KR : QUICK_EN) : DISTRICTS,
-        sources: ["safety-config"],
-        verifiedFacts: [lang === "krio" ? "A nɔto lɔya." : "Rainbo AI is not a lawyer."],
-        unknowns: [lang === "krio" ? "Nɔbɔdi nɔ go prɔmis kɔt rizɔlt." : "Legal outcomes cannot be guaranteed."],
-      };
-    }
-
-    // Escalation composition
-    let escalation: Msg["escalation"] = null;
-    let prefix = "";
-    if (flags.immediateDanger) {
-      escalation = "danger";
-      prefix += lang === "krio"
-        ? "If yu de pan denja naw, duya tray go na sef ples if yu ebul, ɛn kɔl 999/112 ɔ pɔsin we yu trɔst naw. Fɔ SGBV sɔpɔt kɔl 116 (i de, bɔt sɔntɛm i nɔ go ansa).\n\n"
-        : "If you are in immediate danger, try to move to a safer place if possible and contact emergency services or a trusted person now. Call 999 or 112. For SGBV support call 116 (published, subject to availability).\n\n";
-    }
-    if (flags.selfHarm) {
-      escalation = "self_harm";
-      prefix += lang === "krio"
-        ? "A de yɛri se yu de fil bad. Yu layf impɔtant. If yu tink se yu go ambɔg yusɛf, duya kɔl 999/112 naw ɔ tɔk to pɔsin we yu trɔst. Yu kin kɔl 116 fɔ SGBV sɔpɔt (i de, bɔt sɔntɛm i nɔ go ansa). A nɔto emergency savis.\n\n"
-        : "I’m really sorry you’re feeling this much pain. Your safety matters. If you might hurt yourself, please call 999/112 now or reach a trusted person nearby. You can also call 116 for SGBV support (published, subject to availability). I’m not an emergency service.\n\n";
-    }
-    if (flags.childSurvivor) {
-      escalation = "child";
-      prefix += lang === "krio"
-        ? "If na pikin (ɔnda 18) dis apin to, di pikin sef impɔtant pas ɔltin. Nɔ aks di pikin bɔku kwɛstyɔn we go ambɔg am. Nɔ tɛl pɔsin we go put di pikin pan denja. If sef, tɔk to trɔstɛd big pɔsin ɔ kɔl 116 / Rainbo / polis FSU fɔ ɛp.\n\n"
-        : "If this involves a child (under 18), the child’s safety comes first. Do not ask investigative questions or involve anyone who may be unsafe. If safe, contact a trusted adult and reach 116 / Rainbo / police Family Support Unit for child protection support.\n\n";
-    }
-
-    const result: RainboSearchResult = searchRainboKnowledge(q, district, 2);
-    const hasGoodMatch = result.answer && result.confidence !== "low";
-
-    let answer = prefix;
-    if (hasGoodMatch) {
-      answer += result.answer;
-    } else {
-      const fallback = lang === "krio"
-        ? `A nɔ fɛn di rayt veirifay ansa fɔ dis kwɛstyɔn na di Rainbo KB. ${district ? `Yu don pik ${district}. ` : ""}A kin ɛp wit mɛdikal, saykososhial, ligal/rɛfɛral, ɛn ekonomik ɛmpawamɛnt infɔmeshɔn. A nɔto mɛdikal, ligal, ɔ mɛntal ɛlth pɔshɔnal. Duya aks mɔ klia kwɛstyɔn ɔ kɔl 116 (i de, bɔt sɔntɛm i nɔ go ansa).`
-        : `I could not find a verified answer for that specific question in the Rainbo knowledge base. ${district ? `You selected ${district}. ` : ""}I can help with medical treatment, psychosocial care, legal/referral support, and economic empowerment information. I’m not a medical, legal, or mental health professional. Please ask a more specific question or call 116 (subject to availability).`;
-      answer += fallback;
-      result.unknowns = [...new Set([...result.unknowns, "No verified KB match was strong enough for this exact question."])];
-    }
-
-    if (flags.wantsReferral && !showIntake) {
-      answer += lang === "krio"
-        ? "\n\nIf yu want, a kin ɛp yu pripia rɛfɛral rikwɛst. A go aks fɔ yu gri bifo wi tek ɛni infɔmeshɔn."
-        : "\n\nIf you want, I can help you prepare a referral request. I’ll ask for your consent before collecting any information.";
-    }
-
-    const unknowns = [...new Set([...(result.unknowns || [])])];
-    const verifiedFacts = [...new Set([...(result.verifiedFacts || []), "Information shown is from the verified Rainbo knowledge base when cited."])];
-
-    const options = district ? (lang === "krio" ? QUICK_KR : QUICK_EN) : DISTRICTS;
-    if (flags.wantsReferral && !options.includes(lang === "krio" ? "Aks fɔ rɛfɛral sɔpɔt" : "Request referral support")) {
-      options.unshift(lang === "krio" ? "Aks fɔ rɛfɛral sɔpɔt" : "Request referral support");
     }
 
     return {
-      text: answer,
-      options,
-      sources: hasGoodMatch ? result.citations.map((c) => c.id) : ["system-prompt"],
-      verifiedFacts,
-      unknowns,
-      escalation,
+      text: reply.text,
+      options: reply.options,
+      sources: reply.sources,
+      verifiedFacts: reply.verifiedFacts,
+      unknowns: reply.unknowns,
+      escalation: reply.escalation,
+      showConsent: reply.showConsent,
     };
   }
 
@@ -311,8 +214,7 @@ export default function RainboAIPage() {
     setMessages((m) => [...m, user]);
     setInput("");
 
-    // Keep local district selection in sync for UI state
-    const pickedDistrict = DISTRICTS.find((d) => value.toLowerCase() === d.toLowerCase() || value.toLowerCase().includes(d.toLowerCase()));
+    const pickedDistrict = findDistrictInText(value);
     if (pickedDistrict) {
       setDistrict(pickedDistrict);
       setIntake((s) => ({ ...s, district: pickedDistrict }));
@@ -323,7 +225,7 @@ export default function RainboAIPage() {
       const res = await fetch("/api/rainbo-ai/chat", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ message: value, district, lang }),
+        body: JSON.stringify({ message: value, district: pickedDistrict ?? district, lang }),
       });
       if (!res.ok) throw new Error(`chat api ${res.status}`);
       const data = await res.json();

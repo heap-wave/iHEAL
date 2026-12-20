@@ -4,6 +4,18 @@ import { RAINBO_AI_RAG_INDEX } from "./knowledge";
 
 export const DISTRICTS = ["Bo", "Bombali", "Bonthe", "Falaba", "Kailahun", "Kambia", "Karene", "Kenema", "Koinadugu", "Kono", "Moyamba", "Port Loko", "Pujehun", "Tonkolili", "Western Area Rural", "Western Area Urban"];
 
+function normalizeDistrictText(text: string) {
+  return text.toLowerCase().replace(/[^a-z0-9\s]/g, " ").replace(/\s+/g, " ").trim();
+}
+
+export function findDistrictInText(text: string): string | null {
+  const hay = ` ${normalizeDistrictText(text)} `;
+  const candidates = DISTRICTS.map((district) => ({ district, value: normalizeDistrictText(district) }))
+    .filter((entry) => hay.includes(` ${entry.value} `))
+    .sort((a, b) => b.value.length - a.value.length);
+  return candidates[0]?.district ?? null;
+}
+
 export const COPY: Record<RainboLang, Record<string, string>> = {
   en: {
     title: "Rainbo AI",
