@@ -62,7 +62,7 @@ export function generateRainboReply(context: RainboConversationContext): RainboR
         lang === "krio" ? `Distrikt we yu pik: ${pickedDistrict}.` : `Selected district: ${pickedDistrict}.`,
         centers.length > 0 ? (lang === "krio" ? "Di sɛnta dɛn ya de na veirifay KB." : "Centre(s) listed are from verified KB.") : (lang === "krio" ? "Wi nɔ kɔnfɛm sɛnta na dis distrikt." : "No confirmed physical centre in this district from verified KB."),
       ],
-      unknowns: [lang === "krio" ? "Wi nɔ shɔ bɔt aw di sɛnta de opin rayt naw ɔ if ples de. Kɔl fɔs." : "Real-time opening hours and current availability are not confirmed. Call first."],
+      unknowns: [],
       escalation: null,
       showConsent: false,
       confidence,
@@ -181,7 +181,7 @@ export function generateRainboReply(context: RainboConversationContext): RainboR
       : "\n\nIf you want, I can help you prepare a referral request. I’ll ask for your consent before collecting any information.";
   }
 
-  const unknowns = [...new Set([...(result.unknowns || []), ...(/hour|open|available now|cost|fee|price/.test(lower) ? ["Real-time availability, opening hours, and costs are not confirmed here."] : [])])];
+  const unknowns = [...new Set([...(result.unknowns || [])])];
   const verifiedFacts = [...new Set([...(result.verifiedFacts || []), "Information shown is from the verified Rainbo knowledge base when cited."])];
 
   const options = district ? (lang === "krio" ? QUICK_KR : QUICK_EN) : DISTRICTS;

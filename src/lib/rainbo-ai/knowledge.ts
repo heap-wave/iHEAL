@@ -1,6 +1,7 @@
 import qaData from './data/qa-training.json';
 import ragIndex from './data/rag-index.json';
 import safety from './data/safety-config.json';
+import { RAINBO_KNOWLEDGE_SOURCES, getSourceById } from './sources';
 
 export type RainboQa = {
   id: string;
@@ -12,7 +13,7 @@ export type RainboQa = {
   source: string;
 };
 
-export type RainboCitation = { id: string; label: string };
+export type RainboCitation = { id: string; label: string; sourceId?: string; url?: string | null; verificationStatus?: 'verified' | 'needs_review' | 'unverified' };
 export type RainboSearchResult = {
   answer: string;
   citations: RainboCitation[];
@@ -29,9 +30,11 @@ export const RAINBO_AI_RAG_INDEX = ragIndex as any;
 export const RAINBO_KB_META = {
   version: RAINBO_AI_RAG_INDEX.version || '1.0.0',
   kbName: RAINBO_AI_RAG_INDEX.kb_name || 'rainbo-ai-knowledge-base',
-  lastUpdated: RAINBO_AI_RAG_INDEX.last_updated || '2026-11-26',
+  lastUpdated: RAINBO_AI_RAG_INDEX.last_updated || '2026-12-08',
   verifiedRequired: true,
-  sourceLabel: 'Rainbo AI verified knowledge base',
+  sourceLabel: 'Rainbo AI knowledge base (verified-source grounded)',
+  officialSourceUrl: 'https://rainboinitiative.org/',
+  sources: RAINBO_KNOWLEDGE_SOURCES,
 };
 
 export const RAINBO_AI_SYSTEM_PROMPT = `You are Rainbo AI, an information and referral assistant for Rainbo Initiative in Sierra Leone.
@@ -85,7 +88,21 @@ export function detectIntentFlags(query: string) {
 }
 
 function citationForQa(item: RainboQa): RainboCitation {
-  return { id: item.id, label: `${item.id} · ${item.category}` };
+  const src = getSourceById('src-rainbo-official');
+  return {
+    id: item.id,
+    label: `${item.id} · ${item.category}`,
+    sourceId: src?.id,
+    url: src?.url ?? null,
+    verificationStatus: src?.verificationStatus,
+  };
+}
+
+function sourceForDoc(docId: string) {
+  if (docId.includes('med')) return getSourceById('src-rainbo-kb-med');
+  if (docId.includes('legal')) return getSourceById('src-rainbo-kb-legal');
+  if (docId.includes('directory') || docId.includes('referral')) return getSourceById('src-rainbo-kb-directory');
+  return getSourceById('src-rainbo-kb-org');
 }
 
 function findChunkCitations(query: string, matched: RainboQa[], limit = 2): RainboCitation[] {
@@ -104,7 +121,8 @@ function findChunkCitations(query: string, matched: RainboQa[], limit = 2): Rain
   const out: RainboCitation[] = [];
   for (const s of scored) {
     if (out.some((o) => o.id === s.c.chunk_id)) continue;
-    out.push({ id: s.c.chunk_id, label: `${s.c.chunk_id} · ${s.c.title}` });
+    const src = sourceForDoc(s.c.doc_id || '');
+    out.push({ id: s.c.chunk_id, label: `${s.c.chunk_id} · ${s.c.title}`, sourceId: src?.id, url: src?.url ?? null, verificationStatus: src?.verificationStatus });
     if (out.length >= limit) break;
   }
   return out;
@@ -167,9 +185,10 @@ export function searchRainboKnowledge(query: string, district?: string | null, l
   }
 
   if (picked.length === 0) {
+    const src = getSourceById('src-rainbo-official');
     return {
       answer: '',
-      citations: [],
+      citations: src ? [{ id: src.id, label: src.title, sourceId: src.id, url: src.url, verificationStatus: src.verificationStatus }] : [],
       matchedIds: [],
       verifiedFacts: [],
       unknowns: ['I could not find a verified answer for that specific question in the Rainbo knowledge base.'],

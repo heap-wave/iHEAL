@@ -3,13 +3,14 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { BarChart3, FileText, Home, LogOut, Menu, Settings, Shield, ShieldCheck, Users, X } from 'lucide-react';
+import { BarChart3, Bot, FileText, Home, LogOut, Menu, Settings, Shield, ShieldCheck, Users, X } from 'lucide-react';
 
 const NAV_ITEMS = [
   { label: 'Dashboard', href: '/admin', icon: Home },
   { label: 'Content', href: '/admin/content', icon: FileText },
   { label: 'Providers', href: '/admin/providers', icon: Users },
   { label: 'Referrals', href: '/admin/referrals', icon: ShieldCheck },
+  { label: 'Rainbo AI', href: '/admin/rainbo-ai', icon: Bot },
   { label: 'Analytics', href: '/admin/analytics', icon: BarChart3 },
   { label: 'Settings', href: '/admin/settings', icon: Settings },
 ];

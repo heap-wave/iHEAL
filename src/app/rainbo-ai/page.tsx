@@ -2,9 +2,8 @@
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { ArrowLeft, Bot, Phone, Send, ShieldAlert, Sparkles, X, EyeOff, LogOut, Mic, MicOff, Volume2, VolumeX, Radio } from "lucide-react";
+import { ArrowLeft, Send, ShieldAlert, Sparkles, X, EyeOff, LogOut } from "lucide-react";
 import { PhoneShell } from "@/components/PhoneShell";
-import { FindService } from "@/components/rainbo-ai/FindService";
 import { RAINBO_AI_SAFETY, RAINBO_AI_SYSTEM_PROMPT, RAINBO_KB_META, RAINBO_AI_RAG_INDEX, detectIntentFlags, searchRainboKnowledge } from "@/lib/rainbo-ai/knowledge";
 import type { RainboSearchResult } from "@/lib/rainbo-ai/knowledge";
 
@@ -19,10 +18,8 @@ type Msg = {
   unknowns?: string[];
   escalation?: "danger" | "child" | "self_harm" | null;
   showConsent?: boolean;
-  fromVoice?: boolean;
 };
 
-type VoiceStatus = "idle" | "connecting" | "listening" | "processing" | "speaking" | "error";
 
 const DISTRICTS = ["Bo","Bombali","Bonthe","Falaba","Kailahun","Kambia","Karene","Kenema","Koinadugu","Kono","Moyamba","Port Loko","Pujehun","Tonkolili","Western Area Rural","Western Area Urban"];
 
@@ -41,7 +38,6 @@ const COPY: Record<Lang, Record<string, string>> = {
     verified: "Verified source",
     lastUpdated: "Last updated",
     verifiedFacts: "Verified facts",
-    unknowns: "Unknown / not confirmed",
     sources: "Citations",
     chooseDistrict: "Where are you chatting from? Please select your district so I can share the nearest verified support options.",
     districtSelected: "Thank you. I can share support options for",
@@ -87,7 +83,6 @@ const COPY: Record<Lang, Record<string, string>> = {
     verified: "Veirifay sɔs",
     lastUpdated: "Las apdet",
     verifiedFacts: "Wetin wi shɔ bɔt",
-    unknowns: "Wetin wi nɔ shɔ bɔt",
     sources: "Sɔs ID",
     chooseDistrict: "Usay yu de chat frɔm? Duya pik yu distrikt so a go sho yu di nia Rainbo sɛnta ɔ di rayt ples fɔ go.",
     districtSelected: "Tɛnki. Dis na di sɔpɔt opshɔn fɔ",
@@ -158,36 +153,14 @@ export default function RainboAIPage() {
   const [intake, setIntake] = useState({ district: "", need: NEEDS[0], contact: "" });
   const [messages, setMessages] = useState<Msg[]>([]);
 
-  // Voice: browser push-to-talk STT + browser TTS; optional server STT fallback.
-  const [voiceEnabled, setVoiceEnabled] = useState(false);
-  const [voiceReplies, setVoiceReplies] = useState(false); // TTS off by default
-  const [voiceStatus, setVoiceStatus] = useState<VoiceStatus>("idle");
-  const [voiceError, setVoiceError] = useState<string | null>(null);
-  const [transcriptDraft, setTranscriptDraft] = useState("");
-  const [pendingTranscript, setPendingTranscript] = useState<string | null>(null);
-  const [serverSttPreferred, setServerSttPreferred] = useState(false);
-  const serverSttPreferredRef = useRef(false);
-  const recognitionRef = useRef<any>(null);
-  const mediaRecorderRef = useRef<MediaRecorder | null>(null);
-  const mediaStreamRef = useRef<MediaStream | null>(null);
-  const recordedChunksRef = useRef<Blob[]>([]);
-  const recordingTimerRef = useRef<number | null>(null);
-  const listeningRef = useRef(false);
-  const transcriptRef = useRef("");
-  const langRef = useRef<Lang>("en");
-  const voiceRepliesRef = useRef(false);
-
   const endRef = useRef<HTMLDivElement>(null);
-  useEffect(() => { endRef.current?.scrollIntoView({ behavior: "smooth" }); }, [messages, showIntake, hidden, transcriptDraft]);
+  useEffect(() => { endRef.current?.scrollIntoView({ behavior: "smooth" }); }, [messages, showIntake, hidden]);
 
   useEffect(() => {
     setMessages([{ id: "w1", role: "bot", text: COPY[lang].welcome, options: DISTRICTS, sources: ["system-prompt", `kb:${RAINBO_KB_META.version}`] }]);
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  useEffect(() => { langRef.current = lang; }, [lang]);
-  useEffect(() => { voiceRepliesRef.current = voiceReplies; if (!voiceReplies) stopSpeaking(); }, [voiceReplies]);
-  useEffect(() => () => { cleanupVoice(); }, []);
 
   function switchLang(next: Lang) {
     setLang(next);
@@ -210,7 +183,7 @@ export default function RainboAIPage() {
         lang === "krio" ? `Distrikt we yu pik: ${picked}.` : `Selected district: ${picked}.`,
         centers.length > 0 ? (lang === "krio" ? "Di sɛnta dɛn ya de na veirifay KB." : "Centre(s) listed are from verified KB.") : (lang === "krio" ? "Wi nɔ kɔnfɛm sɛnta na dis distrikt." : "No confirmed physical centre in this district from verified KB."),
       ],
-      unknowns: [lang === "krio" ? "Wi nɔ shɔ bɔt aw di sɛnta de opin rayt naw ɔ if ples de. Kɔl fɔs." : "Real-time opening hours and current availability are not confirmed. Call first."],
+      unknowns: [],
     };
   }
 
@@ -313,8 +286,7 @@ export default function RainboAIPage() {
         : "\n\nIf you want, I can help you prepare a referral request. I’ll ask for your consent before collecting any information.";
     }
 
-    // Never guess availability/hours
-    const unknowns = [...new Set([...(result.unknowns || []), ...( /hour|open|available now|cost|fee|price/.test(lower) ? ["Real-time availability, opening hours, and costs are not confirmed here."] : [] )])];
+    const unknowns = [...new Set([...(result.unknowns || [])])];
     const verifiedFacts = [...new Set([...(result.verifiedFacts || []), "Information shown is from the verified Rainbo knowledge base when cited."])];
 
     const options = district ? (lang === "krio" ? QUICK_KR : QUICK_EN) : DISTRICTS;
@@ -370,7 +342,6 @@ export default function RainboAIPage() {
     }
 
     setMessages((m) => [...m, { id: makeId("b"), role: "bot", ...reply }]);
-    if (voiceRepliesRef.current) speakGroundedAnswer(reply.text);
   }
 
   function saveIntake() {
@@ -397,309 +368,6 @@ export default function RainboAIPage() {
     } catch {}
     setShowIntake(false);
     pushBot({ text: t.intakeSaved, options: lang === "krio" ? QUICK_KR : QUICK_EN, sources: ["safety-config"], verifiedFacts: [lang === "krio" ? "Yu gri bifo wi sev di infɔmeshɔn." : "Consent was given before saving this request."] });
-  }
-
-  function getSpeechRecognitionCtor(): any {
-    if (typeof window === "undefined") return null;
-    return (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition || null;
-  }
-
-  function cleanupMediaStream() {
-    try { mediaStreamRef.current?.getTracks().forEach((tr) => tr.stop()); } catch {}
-    mediaStreamRef.current = null;
-    mediaRecorderRef.current = null;
-  }
-
-  function cleanupVoice() {
-    listeningRef.current = false;
-    try { recognitionRef.current?.abort(); } catch {}
-    recognitionRef.current = null;
-    if (recordingTimerRef.current) {
-      window.clearTimeout(recordingTimerRef.current);
-      recordingTimerRef.current = null;
-    }
-    const recorder = mediaRecorderRef.current;
-    if (recorder) {
-      recorder.onstop = null;
-      try { if (recorder.state !== "inactive") recorder.stop(); } catch {}
-    }
-    cleanupMediaStream();
-    recordedChunksRef.current = [];
-    transcriptRef.current = "";
-    setTranscriptDraft("");
-    setPendingTranscript(null);
-    try { window.speechSynthesis?.cancel(); } catch {}
-    setVoiceStatus("idle");
-  }
-
-  async function startListening() {
-    if (!voiceEnabled || listeningRef.current) return;
-    setVoiceError(null);
-    transcriptRef.current = "";
-    setTranscriptDraft("");
-    setPendingTranscript(null);
-
-    const Ctor = serverSttPreferredRef.current ? null : getSpeechRecognitionCtor();
-    if (Ctor) {
-      try {
-        const rec = new Ctor();
-        recognitionRef.current = rec;
-        rec.lang = "en-US";
-        rec.continuous = false;
-        rec.interimResults = true;
-        rec.maxAlternatives = 1;
-        rec.onresult = (event: any) => {
-          let finalText = "";
-          let interim = "";
-          for (let i = event.resultIndex; i < event.results.length; i++) {
-            const result = event.results[i];
-            const text = result[0]?.transcript || "";
-            if (result.isFinal) finalText += text;
-            else interim += text;
-          }
-          const combined = `${transcriptRef.current} ${finalText}`.trim();
-          if (finalText) transcriptRef.current = combined;
-          setTranscriptDraft((combined || interim).trim());
-        };
-        rec.onerror = (event: any) => {
-          const code = event?.error || "unknown";
-          if (code === "no-speech" || code === "aborted") return;
-          if (code === "network" || code === "service-not-allowed") {
-            serverSttPreferredRef.current = true;
-            setServerSttPreferred(true);
-            listeningRef.current = false;
-            try { rec.abort(); } catch {}
-            setVoiceError("Browser speech service is unavailable here. Hold to talk again and server transcription will be used.");
-            setVoiceStatus("idle");
-            return;
-          }
-          setVoiceError(`Voice input error: ${code}`);
-          setVoiceStatus("error");
-        };
-        rec.onend = () => {
-          listeningRef.current = false;
-          setVoiceStatus("idle");
-          const text = transcriptRef.current.trim();
-          if (text) {
-            setPendingTranscript(text);
-            setTranscriptDraft(text);
-          }
-        };
-        rec.start();
-        listeningRef.current = true;
-        setVoiceStatus("listening");
-      } catch (e: any) {
-        setVoiceError(e?.message || "Could not start browser speech recognition.");
-        setVoiceStatus("error");
-      }
-      return;
-    }
-
-    await startServerRecording();
-  }
-
-  async function startServerRecording() {
-    try {
-      if (!navigator.mediaDevices?.getUserMedia || typeof MediaRecorder === "undefined") {
-        throw new Error("Voice input is not supported in this browser.");
-      }
-      const stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } });
-      mediaStreamRef.current = stream;
-      const mime = MediaRecorder.isTypeSupported("audio/webm;codecs=opus")
-        ? "audio/webm;codecs=opus"
-        : MediaRecorder.isTypeSupported("audio/webm")
-          ? "audio/webm"
-          : "";
-      const recorder = new MediaRecorder(stream, mime ? { mimeType: mime } : undefined);
-      recordedChunksRef.current = [];
-      recorder.ondataavailable = (event) => {
-        if (event.data.size) recordedChunksRef.current.push(event.data);
-      };
-      recorder.onstop = () => { void uploadRecording(); };
-      recorder.start();
-      mediaRecorderRef.current = recorder;
-      listeningRef.current = true;
-      setVoiceStatus("listening");
-      if (recordingTimerRef.current) window.clearTimeout(recordingTimerRef.current);
-      recordingTimerRef.current = window.setTimeout(() => {
-        if (listeningRef.current) stopServerRecording(true);
-      }, 30000);
-    } catch (e: any) {
-      cleanupMediaStream();
-      setVoiceError(e?.message || "Could not access the microphone.");
-      setVoiceStatus("error");
-    }
-  }
-
-  function stopServerRecording(commit: boolean) {
-    if (recordingTimerRef.current) {
-      window.clearTimeout(recordingTimerRef.current);
-      recordingTimerRef.current = null;
-    }
-    const recorder = mediaRecorderRef.current;
-    listeningRef.current = false;
-    if (!recorder || recorder.state === "inactive") {
-      setVoiceStatus("idle");
-      return;
-    }
-    if (!commit) {
-      recorder.onstop = null;
-      try { recorder.stop(); } catch {}
-      cleanupMediaStream();
-      recordedChunksRef.current = [];
-      setVoiceStatus("idle");
-      return;
-    }
-    setVoiceStatus("processing");
-    try { recorder.stop(); } catch {
-      cleanupMediaStream();
-      setVoiceStatus("idle");
-    }
-  }
-
-  async function uploadRecording() {
-    const chunks = recordedChunksRef.current;
-    recordedChunksRef.current = [];
-    cleanupMediaStream();
-    const blob = new Blob(chunks, { type: chunks[0]?.type || "audio/webm" });
-    if (!blob.size) {
-      setVoiceStatus("idle");
-      return;
-    }
-    if (blob.size > 8 * 1024 * 1024) {
-      setVoiceError("Voice clip is too long. Please try a shorter message.");
-      setVoiceStatus("error");
-      return;
-    }
-    try {
-      const form = new FormData();
-      form.append("audio", blob, "voice.webm");
-      form.append("language", langRef.current);
-      const res = await fetch("/api/rainbo-ai/stt", { method: "POST", body: form });
-      const data = await res.json().catch(() => ({}));
-      if (!res.ok) throw new Error((data as any)?.error || "Server transcription is unavailable.");
-      const text = String((data as any)?.text || "").trim();
-      if (!text) throw new Error("No speech detected. Please try again.");
-      transcriptRef.current = text;
-      setTranscriptDraft(text);
-      setPendingTranscript(text);
-      setVoiceStatus("idle");
-    } catch (e: any) {
-      setVoiceError(e?.message || "Transcription failed.");
-      setVoiceStatus("error");
-    }
-  }
-
-  function stopListening(commit: boolean) {
-    const rec = recognitionRef.current;
-    if (rec && listeningRef.current) {
-      if (commit) {
-        setVoiceStatus("processing");
-        try { rec.stop(); } catch { setVoiceStatus("idle"); }
-      } else {
-        try { rec.abort(); } catch {}
-        listeningRef.current = false;
-        setVoiceStatus("idle");
-      }
-      return;
-    }
-    if (mediaRecorderRef.current && mediaRecorderRef.current.state !== "inactive") {
-      stopServerRecording(commit);
-      return;
-    }
-    listeningRef.current = false;
-    setVoiceStatus("idle");
-  }
-
-  function cancelTranscript() {
-    setPendingTranscript(null);
-    setTranscriptDraft("");
-    transcriptRef.current = "";
-    setVoiceError(null);
-    setVoiceStatus("idle");
-  }
-
-  async function sendVoiceTranscript() {
-    const text = (pendingTranscript || transcriptDraft).trim();
-    if (!text) return;
-    const user: Msg = { id: makeId("u"), role: "user", text, fromVoice: true };
-    setMessages((m) => [...m, user]);
-    setPendingTranscript(null);
-    setTranscriptDraft("");
-    transcriptRef.current = "";
-
-    const pickedDistrict = DISTRICTS.find((d) => text.toLowerCase() === d.toLowerCase() || text.toLowerCase().includes(d.toLowerCase()));
-    if (pickedDistrict) {
-      setDistrict(pickedDistrict);
-      setIntake((s) => ({ ...s, district: pickedDistrict }));
-    }
-
-    let reply: Omit<Msg, "id" | "role">;
-    try {
-      const res = await fetch("/api/rainbo-ai/chat", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ message: text, district: pickedDistrict || district, lang }),
-      });
-      if (!res.ok) throw new Error(`chat api ${res.status}`);
-      const data = await res.json();
-      reply = {
-        text: String(data?.text || ""),
-        options: Array.isArray(data?.options) ? data.options : undefined,
-        sources: Array.isArray(data?.sources) ? data.sources : undefined,
-        verifiedFacts: Array.isArray(data?.verifiedFacts) ? data.verifiedFacts : undefined,
-        unknowns: Array.isArray(data?.unknowns) ? data.unknowns : undefined,
-        escalation: data?.escalation ?? null,
-        showConsent: !!data?.showConsent,
-      };
-    } catch {
-      reply = buildAnswer(text);
-    }
-
-    setMessages((m) => [...m, { id: makeId("b"), role: "bot", ...reply }]);
-    if (voiceRepliesRef.current) speakGroundedAnswer(reply.text);
-  }
-
-  function speakGroundedAnswer(text: string) {
-    try {
-      if (!("speechSynthesis" in window)) return;
-      window.speechSynthesis.cancel();
-      const utter = new SpeechSynthesisUtterance(sanitizeForSpeech(text));
-      utter.lang = langRef.current === "krio" ? "en-SL" : "en-US";
-      utter.rate = 0.95;
-      utter.onstart = () => setVoiceStatus("speaking");
-      utter.onend = () => setVoiceStatus((s) => (s === "speaking" ? "idle" : s));
-      utter.onerror = () => setVoiceStatus((s) => (s === "speaking" ? "idle" : s));
-      window.speechSynthesis.speak(utter);
-    } catch {}
-  }
-
-  function stopSpeaking() {
-    try { window.speechSynthesis?.cancel(); } catch {}
-    setVoiceStatus((s) => (s === "speaking" ? "idle" : s));
-  }
-
-  function toggleVoiceMode() {
-    if (voiceEnabled) {
-      setVoiceEnabled(false);
-      stopListening(false);
-      cleanupVoice();
-      setVoiceError(null);
-      return;
-    }
-    const hasSpeech = !!getSpeechRecognitionCtor();
-    const hasRecorder = typeof navigator !== "undefined" && !!navigator.mediaDevices?.getUserMedia && typeof MediaRecorder !== "undefined";
-    if (!hasSpeech && !hasRecorder) {
-      setVoiceError("Voice input is not supported in this browser.");
-      return;
-    }
-    if (!hasSpeech && hasRecorder) {
-      serverSttPreferredRef.current = true;
-      setServerSttPreferred(true);
-    }
-    setVoiceError(hasSpeech ? null : "Browser speech recognition is unavailable; server transcription fallback will be used.");
-    setVoiceStatus("idle");
-    setVoiceEnabled(true);
   }
 
   const selectedCenters = district ? getCentersForDistrict(district) : [];
@@ -729,47 +397,7 @@ export default function RainboAIPage() {
             <button type="button" onClick={() => setHidden(true)} className="flex-1 rounded-lg bg-[#f4f0fc] px-2 py-2 text-[10px] font-semibold text-[#5426a4] flex items-center justify-center gap-1"><EyeOff size={13} /> {t.hideChat}</button>
             <button type="button" onClick={quickExit} className="flex-1 rounded-lg bg-[#fde7ef] px-2 py-2 text-[10px] font-semibold text-[#b52a58] flex items-center justify-center gap-1"><LogOut size={13} /> {t.quickExit}</button>
           </div>
-          <div className="mt-2 flex gap-2">
-            <button type="button" onClick={toggleVoiceMode} className={`flex-1 rounded-lg px-2 py-2 text-[10px] font-semibold flex items-center justify-center gap-1 ${voiceEnabled ? "bg-[#1e8f5a] text-white" : "bg-[#f4f0fc] text-[#5426a4]"}`}>
-              <Radio size={13} /> {voiceEnabled ? "Voice on" : "Voice mode"}
-            </button>
-            <button type="button" onClick={() => { setVoiceReplies((v) => { const next = !v; if (!next) stopSpeaking(); return next; }); }} className={`flex-1 rounded-lg px-2 py-2 text-[10px] font-semibold flex items-center justify-center gap-1 ${voiceReplies ? "bg-[#5426a4] text-white" : "bg-[#f4f0fc] text-[#5426a4]"}`}>
-              {voiceReplies ? <Volume2 size={13} /> : <VolumeX size={13} />} {voiceReplies ? "Voice replies on" : "Voice replies off"}
-            </button>
-          </div>
-          {voiceEnabled && (
-            <div className="mt-2 rounded-xl bg-[#f7f5ff] border border-[#e7defa] p-2.5 text-[10px] text-ink-600">
-              <p className="font-semibold text-[#5426a4]">Voice (push-to-talk, browser)</p>
-              <p className="mt-1">Voice is used only to transcribe your message; don’t say names/addresses. This app does not store audio. Browser speech recognition may use your browser vendor’s service. Transcript is shown before sending.</p>
-              <p className="mt-1">Status: <span className="font-medium">{voiceStatus === "listening" ? "Listening..." : voiceStatus === "processing" ? "Transcribing..." : voiceStatus === "speaking" ? "Speaking..." : "Ready"}</span>{serverSttPreferred ? " (server transcription)" : ""}{lang === "krio" ? " (Krio experimental)" : ""}</p>
-              {voiceError && <p className="mt-1 text-[#b52a58]">{voiceError}</p>}
-              <div className="mt-2 flex gap-2">
-                <button
-                  type="button"
-                  onPointerDown={(e) => { e.preventDefault(); void startListening(); }}
-                  onPointerUp={(e) => { e.preventDefault(); stopListening(true); }}
-                  onPointerCancel={() => stopListening(false)}
-                  onPointerLeave={(e) => { if (e.buttons) stopListening(true); }}
-                  onContextMenu={(e) => e.preventDefault()}
-                  disabled={voiceStatus === "processing" || voiceStatus === "speaking"}
-                  className={`flex-1 rounded-lg px-2 py-2.5 text-[10px] font-semibold flex items-center justify-center gap-1 ${listeningRef.current || voiceStatus === "listening" ? "bg-[#b52a58] text-white" : "bg-white border border-[#ddd6ee] text-[#5426a4]"}`}
-                >
-                  {voiceStatus === "listening" ? <MicOff size={13} /> : <Mic size={13} />} {voiceStatus === "listening" ? "Release to transcribe" : "Hold to talk"}
-                </button>
-                <button type="button" onClick={() => { stopListening(false); stopSpeaking(); }} className="rounded-lg bg-white border border-[#ddd6ee] px-3 py-2.5 text-[10px] font-semibold text-ink-700">Stop</button>
-              </div>
-              {(pendingTranscript || transcriptDraft) && (
-                <div className="mt-2 rounded-lg bg-white border border-[#ece8f6] p-2">
-                  <p className="text-[9px] font-semibold text-ink-700">Transcript (review before sending)</p>
-                  <p className="mt-1 text-[10px] text-ink-700 whitespace-pre-wrap">{pendingTranscript || transcriptDraft}</p>
-                  <div className="mt-2 flex gap-2">
-                    <button type="button" onClick={sendVoiceTranscript} className="flex-1 rounded-lg bg-[#5426a4] px-2 py-2 text-[10px] font-semibold text-white">Send transcript</button>
-                    <button type="button" onClick={cancelTranscript} className="rounded-lg bg-[#f4f0fc] px-3 py-2 text-[10px] font-semibold text-[#5426a4]">Cancel</button>
-                  </div>
-                </div>
-              )}
-            </div>
-          )}
+
         </div>
 
         <div className="flex-1 overflow-y-auto px-4 py-4 space-y-3">
@@ -810,11 +438,8 @@ export default function RainboAIPage() {
                   ))}
                 </div>
               )}
-              <p className="mt-2 text-[9px] text-ink-500">Do not guess availability/hours. Call to confirm.</p>
             </div>
           )}
-
-          <FindService />
 
           {messages.map((m) => (
             <div key={m.id} className={`flex ${m.role === "user" ? "justify-end" : "justify-start"}`}>
@@ -830,12 +455,7 @@ export default function RainboAIPage() {
                   </div>
                 )}
                 {m.text}
-                {m.unknowns && m.unknowns.length > 0 && (
-                  <div className="mt-2 rounded-lg bg-[#fffaf0] p-2">
-                    <p className="text-[9px] font-semibold text-[#8a5a00]">{t.unknowns}</p>
-                    {m.unknowns.map((u, i) => <p key={i} className="text-[9px] text-ink-600 mt-0.5">• {u}</p>)}
-                  </div>
-                )}
+
                 {m.options && m.options.length > 0 && (
                   <div className="mt-3 flex flex-wrap gap-1.5">
                     {m.options.map((o) => (
