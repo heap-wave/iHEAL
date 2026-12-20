@@ -1,5 +1,5 @@
 /* iHEAL service worker — caches only public, non-sensitive pages and assets. */
-const CACHE = 'iheal-public-v1';
+const CACHE = 'iheal-public-v2';
 const OFFLINE_URLS = [
   '/',
   '/home',
@@ -39,6 +39,21 @@ self.addEventListener('fetch', (event) => {
   if (url.origin !== self.location.origin) return;
   if (url.pathname.startsWith('/api/') || url.pathname.startsWith('/admin')) return;
 
+  if (request.destination === 'script' || request.destination === 'style') {
+    event.respondWith(
+      fetch(request, { cache: 'reload' })
+        .then((response) => {
+          if (response.ok) {
+            const copy = response.clone();
+            caches.open(CACHE).then((cache) => cache.put(request, copy)).catch(() => undefined);
+          }
+          return response;
+        })
+        .catch(() => caches.match(request)),
+    );
+    return;
+  }
+
   if (request.mode === 'navigate') {
     event.respondWith(
       fetch(request)
@@ -60,7 +75,7 @@ self.addEventListener('fetch', (event) => {
       if (cached) return cached;
       return fetch(request)
         .then((response) => {
-          if (response.ok && (request.destination === 'image' || request.destination === 'font' || request.destination === 'style' || request.destination === 'script')) {
+          if (response.ok && (request.destination === 'image' || request.destination === 'font')) {
             const copy = response.clone();
             caches.open(CACHE).then((cache) => cache.put(request, copy)).catch(() => undefined);
           }
