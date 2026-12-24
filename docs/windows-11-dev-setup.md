@@ -2,6 +2,28 @@
 
 This guide covers running iHEAL locally on Windows 11 with PowerShell. No external services or API keys are required: the app seeds content and providers from `src/lib/data.ts` and persists admin changes to a local SQLite database at `data/iheal.db`.
 
+## Quick setup script
+
+`scripts/setup-windows.ps1` automates the steps below (checks Git and Node.js, sets `core.autocrlf=input`, creates `.env` from `.env.example`, and runs `npm ci`). It is safe to re-run and never overwrites existing `.env` files.
+
+From an existing clone:
+
+```powershell
+cd iHEAL
+powershell -ExecutionPolicy Bypass -File .\scripts\setup-windows.ps1
+```
+
+On a fresh Windows 11 machine (also installs missing Git/Node via winget with `-InstallTools`):
+
+```powershell
+Invoke-WebRequest -Uri https://raw.githubusercontent.com/heap-wave/iHEAL/main/scripts/setup-windows.ps1 -OutFile setup-windows.ps1
+powershell -ExecutionPolicy Bypass -File .\setup-windows.ps1 -InstallTools -Directory C:\dev\iHEAL
+```
+
+Available switches: `-InstallTools`, `-Directory <path>`, `-WithPlaywright`, `-WithCloudflare`, `-SkipNpmCi`, `-StartDev`.
+
+The rest of this document explains each step manually, which is useful if you want to control every part of the setup.
+
 ## 1. Prerequisites
 
 Install 64-bit tools:
