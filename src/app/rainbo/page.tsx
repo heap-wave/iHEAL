@@ -95,10 +95,10 @@ export default function RainboPage() {
                 <Globe size={13} /> Visit website
               </Link>
               <Link
-                href="/rainbo-ai"
+                href="/assistant"
                 className="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-3 py-2 text-[10px] font-semibold text-white ring-1 ring-white/25"
               >
-                <Sparkles size={13} /> Rainbo AI
+                <Sparkles size={13} /> iHEAL Assistant
               </Link>
               <a
                 href="tel:599"

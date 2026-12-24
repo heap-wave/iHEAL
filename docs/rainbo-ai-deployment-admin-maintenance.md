@@ -1,7 +1,7 @@
-# Rainbo AI — Deployment, Admin, and Maintenance (iHEAL)
+# iHEAL Assistant — Deployment, Admin, and Maintenance
 
 ## Scope
-Grounded Rainbo AI assistant integrated into existing iHEAL (Next.js + Supabase + OpenNext Cloudflare). This is an information/referral assistant only.
+Grounded iHEAL Assistant integrated into existing iHEAL (Next.js + Supabase + OpenNext Cloudflare). It serves the whole application and is an information/referral assistant only.
 
 ## Safety & governance (must keep)
 - No diagnosis, no prescriptions/dosage, no definitive legal advice, no legal outcome guarantees.
@@ -17,10 +17,10 @@ Grounded Rainbo AI assistant integrated into existing iHEAL (Next.js + Supabase 
 3. Apply DB migrations in order: `supabase/migrations/*.sql` (includes `20261128000000_create_ai_tables.sql` for AI tables).
 4. Build: `npm run build` (or `npm run build:cloudflare`)
 5. Deploy: `npm run deploy:cloudflare` (requires Cloudflare auth/env in CI)
-6. Smoke test: `/rainbo-ai`, `POST /api/rainbo-ai/chat`, provider lookup, referral/handover endpoint, admin login and `/admin/rainbo-ai`.
+6. Smoke test: `/assistant`, `POST /api/assistant/chat`, provider lookup, referral/handover endpoint, admin login and `/admin/rainbo-ai`. Legacy `/rainbo-ai` redirects to `/assistant`.
 
 ## Admin operations
-- Admin portal: `/admin/login` (existing auth model). Add Rainbo AI nav: `/admin/rainbo-ai`.
+- Admin portal: `/admin/login` (existing auth model). AI Knowledge Base nav: `/admin/rainbo-ai`.
 - Review source registry: `src/lib/rainbo-ai/sources.ts` (and DB `ai_sources` after integration). Mark sources verified only after human confirmation.
 - Update knowledge: edit `docs/rainbo-ai/*` and `src/lib/rainbo-ai/data/*` (or future DB-backed KB). Rebuild after content changes.
 - Verify contacts/locations before publishing: official source https://rainboinitiative.org/ and direct provider confirmation.

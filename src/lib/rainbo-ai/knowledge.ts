@@ -1,6 +1,7 @@
 import qaData from './data/qa-training.json';
 import ragIndex from './data/rag-index.json';
 import safety from './data/safety-config.json';
+import { listVerifiedAiChunks } from '../ai-store';
 import { RAINBO_KNOWLEDGE_SOURCES, getSourceById } from './sources';
 
 export type RainboQa = {
@@ -32,12 +33,12 @@ export const RAINBO_KB_META = {
   kbName: RAINBO_AI_RAG_INDEX.kb_name || 'rainbo-ai-knowledge-base',
   lastUpdated: RAINBO_AI_RAG_INDEX.last_updated || '2026-12-08',
   verifiedRequired: true,
-  sourceLabel: 'Rainbo AI knowledge base (verified-source grounded)',
+  sourceLabel: 'iHEAL Assistant knowledge base (verified-source grounded)',
   officialSourceUrl: 'https://rainboinitiative.org/',
   sources: RAINBO_KNOWLEDGE_SOURCES,
 };
 
-export const RAINBO_AI_SYSTEM_PROMPT = `You are Rainbo AI, an information and referral assistant for Rainbo Initiative in Sierra Leone.
+export const RAINBO_AI_SYSTEM_PROMPT = `You are iHEAL Assistant, an information and referral assistant for Rainbo Initiative in Sierra Leone.
 - Information/referral only; not a doctor, nurse, psychologist, therapist, lawyer, police officer, social worker, or caseworker.
 - Never claim to be human/professional. No diagnosis, prescriptions, definitive legal advice, or outcome guarantees.
 - Survivor-centred, trauma-informed, non-judgmental. Safety first. Privacy and consent before sharing personal info.
@@ -107,7 +108,22 @@ function sourceForDoc(docId: string) {
 
 function findChunkCitations(query: string, matched: RainboQa[], limit = 2): RainboCitation[] {
   const terms = tokenize(query);
-  const chunks = (RAINBO_AI_RAG_INDEX.chunks || []) as Array<{ chunk_id: string; title: string; section: string; text: string; doc_id: string }>;
+  const staticChunks = ((RAINBO_AI_RAG_INDEX.chunks || []) as Array<{ chunk_id: string; title: string; section: string; text: string; doc_id: string }>)
+    .map((chunk) => ({ ...chunk, sourceId: null as string | null }));
+  let verifiedChunks: Array<{ chunk_id: string; title: string; section: string; text: string; doc_id: string; sourceId: string | null }> = [];
+  try {
+    verifiedChunks = listVerifiedAiChunks().map((chunk) => ({
+      chunk_id: chunk.id,
+      title: chunk.title,
+      section: chunk.section,
+      text: chunk.text,
+      doc_id: chunk.docId,
+      sourceId: chunk.sourceId,
+    }));
+  } catch {
+    verifiedChunks = [];
+  }
+  const chunks = [...verifiedChunks, ...staticChunks];
   const scored = chunks.map((c) => {
     const hay = normalize(`${c.title} ${c.section} ${c.text}`);
     let score = 0;
@@ -116,12 +132,13 @@ function findChunkCitations(query: string, matched: RainboQa[], limit = 2): Rain
       if (hay.includes(normalize(m.question).slice(0, 40))) score += 2;
       if (m.category && normalize(c.title).includes(normalize(m.category.replace('_', ' ')))) score += 0.5;
     }
+    if (c.sourceId) score += 0.5;
     return { c, score };
   }).filter((x) => x.score > 0).sort((a, b) => b.score - a.score);
   const out: RainboCitation[] = [];
   for (const s of scored) {
     if (out.some((o) => o.id === s.c.chunk_id)) continue;
-    const src = sourceForDoc(s.c.doc_id || '');
+    const src = getSourceById(s.c.sourceId || '') || sourceForDoc(s.c.doc_id || '');
     out.push({ id: s.c.chunk_id, label: `${s.c.chunk_id} · ${s.c.title}`, sourceId: src?.id, url: src?.url ?? null, verificationStatus: src?.verificationStatus });
     if (out.length >= limit) break;
   }

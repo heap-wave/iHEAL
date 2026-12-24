@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { listAiProviders } from "@/lib/ai-store";
 import { SERVICE_PROVIDERS } from "@/lib/rainbo-ai/providers";
 
 type Filter = {
@@ -11,13 +12,18 @@ export const GET = async (request: Request) => {
   const district = searchParams.get("district");
   const category = searchParams.get("category");
 
-  const filtered = SERVICE_PROVIDERS.filter((provider) => {
-    const matchesDistrict = !district || provider.district === district;
-    const matchesCategory = !category || provider.category === category;
-    return matchesDistrict && matchesCategory;
-  });
+  let providers = SERVICE_PROVIDERS;
+  try {
+    providers = listAiProviders({ district, category });
+  } catch {
+    providers = SERVICE_PROVIDERS.filter((provider) => {
+      const matchesDistrict = !district || provider.district === district;
+      const matchesCategory = !category || provider.category === category;
+      return matchesDistrict && matchesCategory;
+    });
+  }
 
-  return NextResponse.json(filtered);
+  return NextResponse.json(providers);
 };
 
 export const dynamic = "force-dynamic";

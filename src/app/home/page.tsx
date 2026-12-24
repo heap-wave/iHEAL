@@ -83,8 +83,8 @@ const TILES = [
     fg: '#c62857',
   },
   {
-    href: '/rainbo-ai',
-    label: 'Rainbo AI',
+    href: '/assistant',
+    label: 'iHEAL Assistant',
     icon: MessageCircleHeart,
     bg: '#ece7fd',
     fg: '#5b2bb5',
@@ -108,7 +108,7 @@ export default function HomePage() {
           <div className="flex items-start justify-between gap-3">
             <div>
               <h1 className="text-[22px] font-bold leading-tight tracking-[-0.03em] text-ink-900">
-                Hello, {name} <span className="inline-block text-[20px]">👋</span>
+                Hello, {name}
               </h1>
               <p className="mt-0.5 text-[10.5px] text-ink-500">You are safe here.</p>
             </div>

@@ -1,10 +1,12 @@
 import Link from 'next/link';
 import { Logo, Skyline } from '@/components/Brand';
+import { LogoDrawSplash } from '@/components/LogoDrawSplash';
 import { PhoneShell } from '@/components/PhoneShell';
 
 export default function WelcomePage() {
   return (
     <PhoneShell statusTone="light">
+      <LogoDrawSplash />
       <div className="flex h-full min-h-0 flex-col">
         <div className="relative z-10 flex flex-none items-center justify-center bg-white px-6 pb-3 pt-2">
           <Logo size="lg" align="center" href={null} />

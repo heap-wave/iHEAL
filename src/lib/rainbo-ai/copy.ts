@@ -18,12 +18,12 @@ export function findDistrictInText(text: string): string | null {
 
 export const COPY: Record<RainboLang, Record<string, string>> = {
   en: {
-    title: "Rainbo AI",
+    title: "iHEAL Assistant",
     subtitle: "Grounded info & referral assistant",
     safetyTitle: "Safety notice",
     safetyBody: "Information and referrals only. Not a doctor, lawyer, counsellor, police, or caseworker. Do not share names, home address, or details that can identify you in chat.",
     emergency: "In emergency call 999/112. SGBV hotline 116 (subject to availability).",
-    welcome: "Hello, I am Rainbo AI. I provide survivor-centred information and referrals for SGBV support in Sierra Leone. I am not a doctor, lawyer, counsellor, police officer, or caseworker.\n\nIf you are in immediate danger, call 999/112 or seek safety now. For SGBV support, you can call 116 (published, subject to availability).\n\nWhere are you chatting from? Please select your district.",
+    welcome: "Hello, I am iHEAL Assistant. I provide survivor-centred information and referrals for SGBV support in Sierra Leone. I am not a doctor, lawyer, counsellor, police officer, or caseworker.\n\nIf you are in immediate danger, call 999/112 or seek safety now. For SGBV support, you can call 116 (published, subject to availability).\n\nWhere are you chatting from? Please select your district.",
     placeholder: "Ask about services or support...",
     quickExit: "Quick exit",
     hideChat: "Hide chat",
@@ -64,12 +64,12 @@ export const COPY: Record<RainboLang, Record<string, string>> = {
     lang: "Krio / Simple English",
   },
   krio: {
-    title: "Rainbo AI",
+    title: "iHEAL Assistant",
     subtitle: "Infɔmeshɔn ɛn rɛfɛral ɛp",
     safetyTitle: "Sef warnin",
     safetyBody: "Na infɔmeshɔn ɛn rɛfɛral nɔmɔ. A nɔto dɔktɔ, lɔya, kanselɔ, polis, ɔ keswoka. Nɔ put yu nem, os adrɛs, ɔ ɔda tin we go sho udat na yu.",
     emergency: "If danger de naw, kɔl 999/112. SGBV layn 116 (i de, bɔt sɔntɛm i nɔ go ansa).",
-    welcome: "Kushɛ, na mi na Rainbo AI. A de gi sef infɔmeshɔn ɛn rɛfɛral fɔ SGBV sɔpɔt na Salone. A nɔto dɔktɔ, lɔya, kanselɔ, polisan, ɔ keswoka.\n\nIf yu de pan denja naw, kɔl 999/112 ɔ go na sef ples naw. Fɔ SGBV sɔpɔt yu kin kɔl 116 (i de, bɔt sɔntɛm i nɔ go ansa).\n\nUsay yu de chat frɔm? Duya pik yu distrikt.",
+    welcome: "Kushɛ, na mi na iHEAL Assistant. A de gi sef infɔmeshɔn ɛn rɛfɛral fɔ SGBV sɔpɔt na Salone. A nɔto dɔktɔ, lɔya, kanselɔ, polisan, ɔ keswoka.\n\nIf yu de pan denja naw, kɔl 999/112 ɔ go na sef ples naw. Fɔ SGBV sɔpɔt yu kin kɔl 116 (i de, bɔt sɔntɛm i nɔ go ansa).\n\nUsay yu de chat frɔm? Duya pik yu distrikt.",
     placeholder: "Aks bɔt savis ɔ sɔpɔt...",
     quickExit: "Kwik kɔmɔt",
     hideChat: "Ayd chat",

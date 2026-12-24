@@ -1,15 +1,9 @@
-export type SymptomOption = { id: string; label: string; emoji?: string };
+export type SymptomOption = { id: string; label: string };
 export type SymptomGroup = { title: string; options: SymptomOption[]; perimenopauseOnly?: boolean };
 
-export function makeSymptomOptions(prefix: string, labels: string[], emojis?: string[]): SymptomOption[] {
-  return labels.map((label, index) => ({ id: `${prefix}-${index}`, label, ...(emojis?.[index] ? { emoji: emojis[index] } : {}) }));
+export function makeSymptomOptions(prefix: string, labels: string[]): SymptomOption[] {
+  return labels.map((label, index) => ({ id: `${prefix}-${index}`, label }));
 }
-
-const MOOD_EMOJIS = [
-  '😌', '😊', '⚡', '😏',
-  '🎢', '😤', '😢', '😰', '😞',
-  '😔', '🌀', '😴', '😐', '😕', '🫥',
-];
 
 export const SYMPTOM_GROUPS: SymptomGroup[] = [
   {
@@ -18,7 +12,7 @@ export const SYMPTOM_GROUPS: SymptomGroup[] = [
       'Calm', 'Happy', 'Energetic', 'Frisky',
       'Mood swings', 'Irritated', 'Sad', 'Anxious', 'Depressed',
       'Feeling guilty', 'Obsessive thoughts', 'Low energy', 'Apathetic', 'Confused', 'Very self-critical',
-    ], MOOD_EMOJIS),
+    ]),
   },
   {
     title: 'Pain & body',

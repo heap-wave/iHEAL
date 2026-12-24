@@ -2,7 +2,9 @@ import { NextResponse, type NextRequest } from 'next/server';
 
 const SESSION_COOKIE = 'iheal_session';
 
-function csp(): string {
+function csp(isProd: boolean): string {
+  // Next.js dev's React Refresh runtime uses eval(); only allow it outside production.
+  const devScriptSrc = isProd ? '' : " 'unsafe-eval'";
   return [
     "default-src 'self'",
     "base-uri 'self'",
@@ -12,7 +14,7 @@ function csp(): string {
     "img-src 'self' data: blob: https:",
     "font-src 'self' data: https://fonts.gstatic.com",
     "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
-    "script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'",
+    `script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'${devScriptSrc}`,
     "connect-src 'self' https:",
     "media-src 'self' blob:",
     "worker-src 'self' blob:",
@@ -27,7 +29,7 @@ function withSecurity(res: NextResponse, isProd: boolean): NextResponse {
   res.headers.set('Cross-Origin-Opener-Policy', 'same-origin');
   res.headers.set('Cross-Origin-Resource-Policy', 'same-origin');
   res.headers.set('X-DNS-Prefetch-Control', 'off');
-  res.headers.set('Content-Security-Policy', csp());
+  res.headers.set('Content-Security-Policy', csp(isProd));
   if (isProd) {
     res.headers.set('Strict-Transport-Security', 'max-age=31536000; includeSubDomains; preload');
   }

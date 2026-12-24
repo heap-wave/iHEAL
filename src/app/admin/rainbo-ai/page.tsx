@@ -1,6 +1,7 @@
 import { RAINBO_KB_META } from '@/lib/rainbo-ai/knowledge';
 import { getPublicSourceSummaries } from '@/lib/rainbo-ai/sources';
 import { RAINBO_AI_SAFETY } from '@/lib/rainbo-ai/knowledge';
+import { RainboAiAdmin } from './RainboAiAdmin';
 
 export default function AdminRainboAIPage() {
   const sources = getPublicSourceSummaries();
@@ -9,7 +10,7 @@ export default function AdminRainboAIPage() {
   return (
     <div className="mx-auto w-full max-w-[1400px] space-y-5">
       <div>
-        <h1 className="text-[21px] font-bold tracking-tight text-ink-900">Rainbo AI</h1>
+        <h1 className="text-[21px] font-bold tracking-tight text-ink-900">iHEAL Assistant Knowledge Base</h1>
         <p className="mt-1 text-[11px] text-ink-500">Grounded knowledge sources, safety rules, and review status. Verify before production use.</p>
       </div>
 
@@ -82,6 +83,8 @@ export default function AdminRainboAIPage() {
           </table>
         </div>
       </div>
+
+      <RainboAiAdmin />
 
       <div className="admin-card p-4">
         <h2 className="text-[13px] font-semibold text-ink-900">Operational checklist</h2>
