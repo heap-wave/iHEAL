@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { Home, BookOpen, MapPin, Menu } from 'lucide-react';
+import { Home, BookOpen, MapPin, Menu, Globe } from 'lucide-react';
 
 const ITEMS = [
   { href: '/home', label: 'Home', icon: Home, match: ['/home'] },
@@ -33,6 +33,12 @@ export function BottomNav() {
           </Link>
         );
       })}
+      <Link href="/web" className="bottom-nav-item responsive-web-link" aria-label="Open web version">
+        <span className="nav-icon-wrap">
+          <Globe size={19} strokeWidth={1.9} />
+        </span>
+        Web version
+      </Link>
     </nav>
   );
 }

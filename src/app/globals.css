@@ -91,7 +91,7 @@ select {
   font-family: inherit;
 }
 
-/* ---------- App frame ---------- */
+/* ---------- Responsive app frame ---------- */
 
 .stage {
   min-height: 100dvh;
@@ -112,6 +112,7 @@ select {
   mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 0.35), transparent 70%);
 }
 
+/* Phone: edge-to-edge app */
 .phone-shell {
   position: relative;
   width: 100%;
@@ -123,39 +124,6 @@ select {
   display: flex;
   flex-direction: column;
   isolation: isolate;
-}
-
-@media (min-width: 520px) {
-  .stage {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: 24px;
-  }
-
-  .phone-shell {
-    height: min(900px, calc(100dvh - 48px));
-    border: 9px solid #191331;
-    border-radius: 48px;
-    box-shadow:
-      0 40px 90px -30px rgba(32, 16, 80, 0.55),
-      0 0 0 1px rgba(255, 255, 255, 0.35) inset;
-    max-width: 424px;
-  }
-
-  .phone-shell::after {
-    content: '';
-    position: absolute;
-    top: 12px;
-    left: 50%;
-    transform: translateX(-50%);
-    width: 112px;
-    height: 27px;
-    background: #191331;
-    border-radius: 20px;
-    z-index: 80;
-    pointer-events: none;
-  }
 }
 
 .app-scroll {
@@ -171,38 +139,119 @@ select {
   display: none;
 }
 
-.statusbar {
-  display: none;
-}
+/* Tablet: fill the display, no phone bezel, notch or fake status bar */
+@media (min-width: 640px) {
+  .phone-shell {
+    max-width: 960px;
+  }
 
-@media (min-width: 520px) {
-  .statusbar {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    height: 34px;
-    padding: 0 24px 0 28px;
+  .header-inner {
+    height: 66px;
+    padding: 0 24px;
+  }
+
+  .header-title {
+    font-size: 18px;
+  }
+
+  .btn {
+    font-size: 15px;
+    padding: 14px 20px;
+  }
+
+  .input {
+    font-size: 14px;
+    padding: 14px 16px;
+  }
+
+  .label {
+    font-size: 12.5px;
+  }
+
+  .chip {
     font-size: 11.5px;
-    font-weight: 600;
-    letter-spacing: 0.02em;
-    flex: none;
-    z-index: 70;
+  }
+
+  .segmented-item {
+    font-size: 13.5px;
+    padding: 9px 14px;
+  }
+
+  .bottom-nav {
+    padding: 8px 12px calc(8px + env(safe-area-inset-bottom));
+  }
+
+  .bottom-nav-item {
+    min-width: 0;
+    flex: 1;
+    gap: 5px;
+    font-size: 11.5px;
+    padding: 7px 6px;
+  }
+
+  .nav-icon-wrap {
+    width: 42px;
+    height: 30px;
+  }
+
+  .sheet {
+    width: min(100%, 640px);
+    margin-inline: auto;
+    padding-left: 24px;
+    padding-right: 24px;
   }
 }
 
-.statusbar-dark {
-  background: var(--brand-900);
-  color: #fff;
-}
+/* Laptop / desktop: wide layout with the app nav along the top */
+@media (min-width: 1024px) {
+  .phone-shell {
+    max-width: 1280px;
+  }
 
-.statusbar-light {
-  background: #fff;
-  color: var(--ink-900);
-}
+  .header-inner {
+    height: 72px;
+    padding: 0 32px;
+  }
 
-.statusbar-transparent {
-  background: transparent;
-  color: #fff;
+  .header-title {
+    font-size: 20px;
+  }
+
+  .input {
+    font-size: 15px;
+  }
+
+  .bottom-nav {
+    order: -1;
+    justify-content: flex-start;
+    gap: 8px;
+    padding: 8px 32px;
+    border-top: 0;
+    border-bottom: 1px solid #efecf7;
+  }
+
+  .bottom-nav-item {
+    flex: 0 0 auto;
+    min-width: 112px;
+    flex-direction: row;
+    gap: 9px;
+    font-size: 13px;
+    padding: 8px 14px;
+    border-radius: 12px;
+  }
+
+  .bottom-nav-item[data-active='true'] {
+    background: #ece7fd;
+  }
+
+  .bottom-nav-item[data-active='true'] .nav-icon-wrap {
+    background: transparent;
+  }
+
+  .nav-icon-wrap {
+    width: auto;
+    height: auto;
+  }
 }
 
 /* ---------- Brand / type ---------- */
@@ -517,6 +566,18 @@ select {
   .nav-icon-wrap {
     width: 30px;
     height: 24px;
+  }
+}
+
+/* Desktop top nav gets a shortcut to the full web experience */
+.responsive-web-link {
+  display: none;
+}
+
+@media (min-width: 1024px) {
+  .responsive-web-link {
+    display: flex;
+    margin-left: auto;
   }
 }
 

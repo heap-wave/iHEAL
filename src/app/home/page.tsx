@@ -104,13 +104,13 @@ export default function HomePage() {
   return (
     <PhoneShell statusTone="light">
       <div className="app-scroll bg-[#f8f7fd]">
-        <div className="px-5 pb-7 pt-3">
+        <div className="mx-auto max-w-[1100px] px-5 pb-7 pt-3 sm:px-8 sm:pt-6 lg:px-10">
           <div className="flex items-start justify-between gap-3">
             <div>
-              <h1 className="text-[22px] font-bold leading-tight tracking-[-0.03em] text-ink-900">
+              <h1 className="text-[22px] font-bold leading-tight tracking-[-0.03em] text-ink-900 sm:text-[28px] lg:text-[32px]">
                 Hello, {name}
               </h1>
-              <p className="mt-0.5 text-[10.5px] text-ink-500">You are safe here.</p>
+              <p className="mt-0.5 text-[10.5px] text-ink-500 sm:text-[13px]">You are safe here.</p>
             </div>
             <button
               type="button"
@@ -143,29 +143,29 @@ export default function HomePage() {
               />
             </div>
             <div className="absolute inset-0 z-[1] bg-[linear-gradient(to_right,rgba(59,30,141,0.97)_0%,rgba(59,30,141,0.86)_40%,rgba(59,30,141,0.30)_62%,rgba(59,30,141,0.08)_100%)]" />
-            <div className="absolute inset-0 z-10 flex flex-col items-start justify-center p-4 pr-[46%]">
-              <p className="max-w-[64%] text-[13.5px] font-medium leading-[1.28] tracking-[-0.01em] text-white min-[360px]:max-w-none min-[360px]:text-[14.5px]">
+            <div className="absolute inset-0 z-10 flex flex-col items-start justify-center p-4 pr-[46%] sm:p-8 sm:pr-[40%] lg:p-12 lg:pr-[36%]">
+              <p className="max-w-[64%] text-[13.5px] font-medium leading-[1.28] tracking-[-0.01em] text-white min-[360px]:max-w-none min-[360px]:text-[14.5px] sm:max-w-lg sm:text-[20px] lg:max-w-2xl lg:text-[26px]">
                 Together for a Healthier, Safer and More Empowered Sierra Leone
               </p>
-              <span className="mt-2.5 inline-flex items-center gap-1 rounded-full bg-white px-3 py-1.5 text-[9.5px] font-medium text-brand-800">
+              <span className="mt-2.5 inline-flex items-center gap-1 rounded-full bg-white px-3 py-1.5 text-[9.5px] font-medium text-brand-800 sm:mt-4 sm:px-4 sm:py-2 sm:text-[12px]">
                 Learn More <ChevronRight size={11} />
               </span>
             </div>
           </Link>
 
           {/* Quick access */}
-          <h2 className="mb-3 mt-5 text-[15px] font-bold tracking-tight text-ink-900">Quick Access</h2>
-          <div className="grid grid-cols-3 gap-2.5">
+          <h2 className="mb-3 mt-5 text-[15px] font-bold tracking-tight text-ink-900 sm:mt-7 sm:text-[19px]">Quick Access</h2>
+          <div className="grid grid-cols-3 gap-2.5 sm:grid-cols-5 lg:grid-cols-9 sm:gap-3.5">
             {TILES.map((tile) => {
               const Icon = tile.icon;
               return (
                 <Link
                   key={tile.href}
                   href={tile.href}
-                  className="group flex min-h-[118px] flex-col items-center justify-center rounded-[16px] px-1.5 py-3 text-center transition-transform active:scale-[0.97]"
+                  className="group flex min-h-[118px] flex-col items-center justify-center rounded-[16px] px-1.5 py-3 text-center transition-transform active:scale-[0.97] sm:min-h-[140px] sm:px-3 sm:py-4"
                   style={{ background: tile.bg }}
                 >
-                  <span className="mb-2.5 flex h-14 w-14 items-center justify-center rounded-full bg-white/70 shadow-[0_1px_0_rgba(255,255,255,0.75)_inset] overflow-hidden">
+                  <span className="mb-2.5 flex h-14 w-14 items-center justify-center rounded-full bg-white/70 shadow-[0_1px_0_rgba(255,255,255,0.75)_inset] overflow-hidden sm:mb-3 sm:h-16 sm:w-16">
                     {'image' in tile && tile.image ? (
                       <img src={tile.image} alt="" className="h-full w-full object-cover" />
                     ) : (() => {
@@ -173,7 +173,7 @@ export default function HomePage() {
                       return Icon ? <Icon size={28} strokeWidth={2.1} style={{ color: tile.fg }} fill={tile.fill ? tile.fg : 'none'} /> : null;
                     })()}
                   </span>
-                  <span className="text-[10.5px] font-semibold leading-[1.25] text-ink-900">{tile.label}</span>
+                  <span className="text-[10.5px] font-semibold leading-[1.25] text-ink-900 sm:text-[12px]">{tile.label}</span>
                 </Link>
               );
             })}

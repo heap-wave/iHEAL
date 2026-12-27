@@ -73,7 +73,7 @@ export default function RightsPage() {
                 </button>
               )}
             </div>
-            <div className="grid grid-cols-2 gap-2.5">
+            <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-4">
               {RIGHTS_TOPICS.map((topic) => {
                 const Icon = topic.icon;
                 const selected = activeTopic === topic.slug;

@@ -192,7 +192,7 @@ function FindSupportContent({ providers }: { providers: ProviderRow[] }) {
         }
       />
       <div className="app-scroll bg-white">
-        <div className="px-4 pb-6 pt-4">
+        <div className="mx-auto max-w-[1200px] px-4 pb-6 pt-4 sm:px-8 sm:pt-6">
           <div className="mb-4">
             <div className="flex flex-wrap gap-2" role="tablist" aria-label="Service categories">
               {categoryOptions.map((option) => (
@@ -344,7 +344,7 @@ function FindSupportContent({ providers }: { providers: ProviderRow[] }) {
               <h2 className="mb-2 mt-4 flex items-center gap-1.5 text-[13px] font-bold text-ink-900">
                 <Navigation size={14} className="text-brand-600" /> Nearest services
               </h2>
-              <div className="space-y-2">
+              <div className="grid grid-cols-1 gap-2 md:grid-cols-2 lg:grid-cols-3">
                 {providersWithDistance.slice(0, 6).map((provider) => (
                   <button
                     key={provider.id}
@@ -363,7 +363,7 @@ function FindSupportContent({ providers }: { providers: ProviderRow[] }) {
               </div>
             </div>
           ) : (
-            <div className="space-y-3">
+            <div className="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-3">
               {providersWithDistance.map((provider) => (
                 <div
                   key={provider.id}

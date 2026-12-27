@@ -178,7 +178,7 @@ function WellnessTab({ modules }: { modules: { key: string; slug: string; title:
   }
   return (
     <div>
-      <div className="grid grid-cols-2 gap-3">
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
         {modules.map((module) => (
           <Link
             key={module.key}

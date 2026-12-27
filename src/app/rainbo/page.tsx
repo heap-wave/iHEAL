@@ -115,7 +115,7 @@ export default function RainboPage() {
             </div>
           </div>
 
-          <div className="mt-4 grid grid-cols-2 gap-2.5">
+          <div className="mt-4 grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-4">
             {SERVICES.map((service) => {
               const Icon = service.icon;
               return (

@@ -45,6 +45,18 @@ Type checking:
 npm run typecheck
 ```
 
+## Responsive layout
+
+The public app is device-responsive and fills the screen it is opened on — no fixed phone mockup, bezel, notch or fake status bar on larger displays:
+
+| Display | Breakpoint | Layout |
+| --- | --- | --- |
+| Phone | `< 640px` | Full-screen mobile app with bottom navigation |
+| Tablet | `640px – 1023px` | Full-width tablet layout (up to 960px) with wider touch targets and multi-column grids |
+| Laptop / desktop | `≥ 1024px` | Wide layout (up to 1280px) with navigation along the top and a shortcut to `/web` |
+
+The frame rules live in `src/app/globals.css` (`.stage`, `.phone-shell`, `.bottom-nav`) and are shared by every page through `src/components/PhoneShell.tsx`. When adding screens, prefer fluid containers and Tailwind responsive utilities (`sm:`, `md:`, `lg:`, `xl:`) over fixed pixel widths, and verify at phone (390px), tablet (820px) and laptop (1440px) widths. The admin portal (`/admin`) and the desktop site (`/web`) have their own responsive layouts.
+
 ## Cloudflare deployment
 
 This branch adds an OpenNext Cloudflare deployment without changing the `main` version.

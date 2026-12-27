@@ -41,7 +41,7 @@ export default function MorePage() {
           </div>
 
           {/* Quick action tiles */}
-          <div className="grid grid-cols-2 gap-3 mb-4">
+          <div className="grid grid-cols-2 gap-3 mb-4 sm:grid-cols-3 lg:grid-cols-4">
             <Link
               href="/cycle"
               className="rounded-xl bg-[#fde7ef] p-4 transition-transform hover:transform-y-[-2px] border border-[#fde7ef]"

@@ -141,7 +141,7 @@ export function CareClient({ articles }: { articles: ContentRow[] }) {
       />
 
       <div className="app-scroll bg-[#f7f6fd]">
-        <div className="px-4 pb-6 pt-4">
+        <div className="mx-auto max-w-[1100px] px-4 pb-6 pt-4 sm:px-8 sm:pt-6">
           {searchOpen && (
             <div className="mb-3.5">
               <input
@@ -167,7 +167,7 @@ export function CareClient({ articles }: { articles: ContentRow[] }) {
           {tab === 'info' && (
             <div className="mt-4">
               {query.trim() ? (
-                <div className="space-y-2.5">
+                <div className="grid grid-cols-1 gap-2.5 md:grid-cols-2 xl:grid-cols-3">
                   <p className="text-[10.5px] text-ink-500">
                     {results.length} result{results.length === 1 ? '' : 's'} for “{query}”
                   </p>
@@ -194,7 +194,7 @@ export function CareClient({ articles }: { articles: ContentRow[] }) {
                   )}
                 </div>
               ) : (
-                <div className="space-y-2.5">
+                <div className="grid grid-cols-1 gap-2.5 md:grid-cols-2 xl:grid-cols-3">
                   {TOPICS.map((topic) => {
                     const Icon = topic.icon;
                     const count = articles.filter((a) => a.category === topic.category).length;
